@@ -353,6 +353,7 @@ footer{border-top:1px solid var(--border);padding:26px 0 60px;margin-top:20px}
   <div class="eyebrow">Example exposure report</div>
   <h1>Exposure across four clouds, one lookout</h1>
   <p class="lede">Raqib read four example authorization exports and found <b>__TOTAL__ findings</b> across AWS, Azure, GCP, and Kubernetes, each the move an intruder would make after a foothold and the change that closes it. Filter by cloud, attacker tactic, and severity. Every reading is read only.</p>
+  <p class="demo-note" style="margin:14px 0 0;padding:9px 13px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--dim);font-size:.82rem;line-height:1.5"><b style="color:var(--text)">Demo data:</b> the findings shown here come from hardcoded sample accounts that only show how the tool works. Every account, principal and organisation in them is fictional.</p>
   <div class="stats">__STATS__</div>
 </div></header>
 

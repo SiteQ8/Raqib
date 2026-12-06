@@ -118,6 +118,10 @@ Raqib is راقب, Arabic for one who watches over, the observer who keeps watch
 
 The name is the whole idea of the tool. A raqib watches and reports what it sees; it does not act. That is exactly what this is. Raqib observes your cloud's access with read only calls and reports what it finds, and it never touches the account. A watcher, not an actor. Where the offensive framework it mirrors acts on a cloud, Raqib keeps watch over one.
 
+## Demo data
+
+Demo data: the findings on the project page and in the example report come from hardcoded sample accounts in `samples/` that only show how the tool works. Every account, principal and organisation in them is fictional. Point Raqib at your own cloud to see your own findings.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
