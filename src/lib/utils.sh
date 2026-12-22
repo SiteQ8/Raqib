@@ -3,9 +3,10 @@
 # read only enumeration call, so a wrong turn cannot change a cloud.
 
 # every gather command is passed through this. it allows only the read verbs.
-READONLY_ALLOW='^(aws|az|gcloud|kubectl)\b'
 run_readonly() {
-  # usage: run_readonly <cloud> <command...>   ; returns the command output
+  # usage: run_readonly <cli> <command...>   ; returns the command output
+  # the label goes first, so the check below reads the command that will really run
+  shift
   local joined="$*"
   case "$1" in
     aws)

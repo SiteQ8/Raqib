@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -108,6 +109,56 @@ class TestBashParity(unittest.TestCase):
         self.assertIn("Secret is readable by the public", titles)
         self.assertIn("Lambda function can be invoked by anyone", titles)
         self.assertIn("SQS queue is open to the public", titles)
+
+
+# stand-ins for the cloud commands: they answer from the samples and write down every call
+STAND_IN = """#!/bin/sh
+echo "NAME $*" >> "$RAQIB_CALLS"
+case "NAME $*" in
+  "aws iam get-account-authorization-details"*) cat "$RAQIB_SAMPLES/aws/vulnerable.json" ;;
+  "az role assignment list"*) jq .roleAssignments "$RAQIB_SAMPLES/azure/vulnerable.json" ;;
+  "az role definition list"*) jq .roleDefinitions "$RAQIB_SAMPLES/azure/vulnerable.json" ;;
+  "gcloud config get-value project"*) echo demo ;;
+  "gcloud projects get-iam-policy"*) cat "$RAQIB_SAMPLES/gcp/vulnerable.json" ;;
+  "kubectl get clusterroles"*) cat "$RAQIB_SAMPLES/k8s/vulnerable.json" ;;
+  *) exit 1 ;;
+esac
+"""
+
+
+@unittest.skipUnless(HAVE_JQ, "jq is required for the bash scanner")
+class TestLiveReads(unittest.TestCase):
+    """A live scan must get its own read calls past the guard, and nothing else."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.calls = os.path.join(self.dir.name, "calls.log")
+        for name in ["aws", "az", "gcloud", "kubectl"]:
+            path = os.path.join(self.dir.name, name)
+            with open(path, "w") as fh:
+                fh.write(STAND_IN.replace("NAME", name))
+            os.chmod(path, 0o755)
+        self.env = dict(os.environ, NO_COLOR="1", RAQIB_CALLS=self.calls,
+                        RAQIB_SAMPLES=os.path.join(HERE, "samples"),
+                        PATH=self.dir.name + os.pathsep + os.environ["PATH"])
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_live_scan_matches_the_saved_export(self):
+        for cloud in ["aws", "azure", "gcp", "k8s"]:
+            with self.subTest(cloud=cloud):
+                out = subprocess.run(["bash", RAQIB_SH, "scan", "--cloud", cloud, "--json"],
+                                     capture_output=True, text=True, env=self.env)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assertEqual(_sig(json.loads(out.stdout)), _sig(scan(cloud, "vulnerable")))
+
+    def test_guard_refuses_a_write(self):
+        script = 'set -u; . "$1/src/lib/logger.sh"; . "$1/src/lib/utils.sh"; run_readonly aws aws iam create-user --user-name x'
+        out = subprocess.run(["bash", "-c", script, "bash", HERE], capture_output=True, text=True, env=self.env)
+        self.assertEqual(out.returncode, 3)
+        self.assertIn("refusing", out.stderr)
+        self.assertFalse(os.path.exists(self.calls))
 
 
 if __name__ == "__main__":
