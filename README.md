@@ -111,7 +111,7 @@ The accounts in `samples/` are made up, and so is every name in them. They only 
 
 Raqib is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a new way to gain access in one of the clouds becomes known, a check for it goes into Raqib first. The way and its fix then go into the chapters on identity and cloud. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). A new way to gain access in one of the clouds becomes a check in Raqib and goes, together with its fix, into the chapters on identity and cloud. It adds:
 
 - 21 ways an ordinary AWS user can become an administrator, and how each is closed (chapter 6, Identity, Access and National Digital Identity)
 - What an attacker looks for in the permissions of each cloud, stage by stage (chapter 8, Network and Cloud Security, Residency and Sovereignty)
@@ -134,7 +134,7 @@ The [About page](https://siteq8.github.io/Raqib/about/) shows where each of thes
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يعرف طريق جديد لرفع الصلاحيات في إحدى السحب يكتب له فحص في راقب أولا، ثم يضاف الطريق وعلاجه إلى فصلي الهوية والسحابة.
+كل طريق جديد لرفع الصلاحيات في إحدى السحب يصير فحصا في راقب، ويدخل مع علاجه في فصلي الهوية والسحابة.
 
 - 21 طريقا يصير بها مستخدم عادي في AWS مديرا للحساب، وكيف يغلق كل منها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
 - ما يبحث عنه المهاجم في صلاحيات كل سحابة بعد دخوله، مرتبا على مراحل الهجوم (الفصل 10، أمن الحوسبة السحابية)
