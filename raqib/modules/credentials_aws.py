@@ -65,21 +65,21 @@ def check(csv_text, max_key_age_days=90, now=None):
                 continue
             if age is not None and age > max_key_age_days:
                 findings.append(_finding("c" + str(n), "medium", "Access key is old and still active",
-                    user, f"An access key for {user} was last rotated {age} days ago and is still active. A leaked long lived key stays valid until it is rotated.",
+                    user, f"An access key for {user} was last rotated {age} days ago and is still active. A leaked long-lived key stays valid until it is rotated.",
                     f"Rotate keys on a schedule shorter than {max_key_age_days} days, and remove keys that are not in use.", "exposure"))
                 n += 1
 
         password_enabled = row.get("password_enabled") == "true"
         mfa_active = row.get("mfa_active") == "true"
         if is_root and not mfa_active:
-            findings.append(_finding("c" + str(n), "critical", "Root account has no multi factor authentication",
+            findings.append(_finding("c" + str(n), "critical", "Root account has no multi-factor authentication",
                 None, "The root account can sign in to the console with no second factor.",
-                "Enable a hardware or virtual multi factor device on the root account.", "exposure"))
+                "Enable a hardware or virtual multi-factor device on the root account.", "exposure"))
             n += 1
         elif password_enabled and not mfa_active:
-            findings.append(_finding("c" + str(n), "high", "Console user without multi factor authentication",
+            findings.append(_finding("c" + str(n), "high", "Console user without multi-factor authentication",
                 user, f"{user} can sign in to the console with a password and no second factor, so a phished or reused password is enough to sign in.",
-                "Require multi factor authentication for every console user.", "exposure"))
+                "Require multi-factor authentication for every console user.", "exposure"))
             n += 1
 
         if not is_root and row.get("access_key_1_active") == "true" and row.get("access_key_2_active") == "true":

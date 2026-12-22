@@ -13,7 +13,7 @@ Build the export with the Azure CLI and combine the two lists into one object:
       "roleDefinitions": <az role definition list -o json>
     }
 
-Everything here is read only. Raqib never calls Azure.
+Everything here is read-only. Raqib never calls Azure.
 """
 
 
@@ -146,7 +146,7 @@ def load(raw):
         if entry is None and role_name:
             entry = defs.get(("name:" + role_name).lower())
         if entry is None:
-            # a well known role we did not get a definition for; key on its name
+            # a well-known role we did not get a definition for; key on its name
             entry = {"name": role_name or _builtin_name(rdid), "actions": _builtin_actions(role_name or _builtin_name(rdid)),
                      "not_actions": [], "data_actions": []}
 
@@ -159,7 +159,7 @@ def load(raw):
     return acct
 
 
-# a few built in roles by their well known id, so an export of assignments alone
+# a few built-in roles by their well-known id, so an export of assignments alone
 # still resolves the ones that matter most
 _BUILTIN_IDS = {
     "8e3af657a8ff443ca75c2fe8c4bcb635": "Owner",

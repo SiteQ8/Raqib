@@ -1,7 +1,7 @@
 # exposure_aws: resource policies that open a resource to the public or another
 # account, the exposure the IAM export cannot show. Reads S3 buckets, SQS queues,
 # SNS topics, Lambda functions, Secrets Manager secrets, and KMS keys, each through
-# its own resource policy. Read only: it inspects the policy, it never reads an
+# its own resource policy. Read-only: it inspects the policy, it never reads an
 # object, a message, a secret value, or decrypts anything.
 
 analyze_exposure_aws() {

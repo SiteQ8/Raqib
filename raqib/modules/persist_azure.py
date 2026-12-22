@@ -3,7 +3,7 @@
 A foothold is kept with a standing role assignment or a new managed identity, both
 durable. A federated identity credential on a managed identity lets an external OIDC
 issuer authenticate as it, a modern back door with no secret to rotate. An Automation
-account is a durable, scheduled execution surface. Read only, never calls Azure.
+account is a durable, scheduled execution surface. Read-only, never calls Azure.
 """
 
 from raqib.lib.common import _finding, _principal_label
@@ -17,13 +17,13 @@ def check(acct):
             continue
         if acct.allows(p, "microsoft.managedidentity/userassignedidentities/federatedidentitycredentials/write"):
             findings.append(_finding("pz" + str(n), "high", "Can add a federated credential to a managed identity", p,
-                f"{_principal_label(p)} can add a federated identity credential to a user assigned managed identity, letting an external OIDC issuer authenticate as that identity with no secret to rotate.",
+                f"{_principal_label(p)} can add a federated identity credential to a user-assigned managed identity, letting an external OIDC issuer authenticate as that identity with no secret to rotate.",
                 "Restrict federatedIdentityCredentials writes, and review the trust of every federated credential.",
                 "persistence"))
             n += 1
         if acct.allows(p, "microsoft.managedidentity/userassignedidentities/write"):
             findings.append(_finding("pz" + str(n), "medium", "Can create managed identities", p,
-                f"{_principal_label(p)} can create user assigned managed identities, a durable identity an intruder can attach to compute and return through.",
+                f"{_principal_label(p)} can create user-assigned managed identities, a durable identity an intruder can attach to compute and return through.",
                 "Limit creation of managed identities to the principals that provision them.",
                 "persistence"))
             n += 1

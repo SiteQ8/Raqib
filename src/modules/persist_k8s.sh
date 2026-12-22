@@ -1,6 +1,6 @@
 # persist_k8s: a foothold kept across time. Cluster role bindings and role bindings
 # bind a controlled subject to a role; a new service account is a fresh identity; an
-# admission webhook runs on every future request. Read only.
+# admission webhook runs on every future request. Read-only.
 
 analyze_persist_k8s() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_k8s";

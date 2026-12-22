@@ -1,4 +1,4 @@
-# privesc_gcp: the documented GCP escalation paths, read only.
+# privesc_gcp: the documented GCP escalation paths, read-only.
 # Owner and setIamPolicy are direct control of the project. Impersonating or signing
 # as a service account, acting as one to deploy and run as it, rewriting a custom role
 # granted to the member, and running as a highly privileged default service account are the
@@ -28,7 +28,7 @@ analyze_privesc_gcp() {
           ( if has_permission($p; "iam.roles.update"; $c) then
               finding("kg-role"; "high"; "Can rewrite a custom role it holds"; $p;
                 ($p.name + " can update a custom role, so it can add permissions to a role granted to itself.");
-                "Remove roles/iam.roleAdmin unless this member curates custom roles, and keep it off members the role is granted to."; "privilege escalation")
+                "Remove roles/iam.roleAdmin unless this member looks after custom roles, and keep it off members the role is granted to."; "privilege escalation")
             else empty end ),
           ( if any(imp[]; has_permission($p; .; $c)) then
               finding("kg-imp"; "high"; "Can impersonate service accounts"; $p;
@@ -39,7 +39,7 @@ analyze_privesc_gcp() {
               ( [ deploys[] | select(has_permission($p; .perm; $c)) ] ) as $m
               | if ($m | length) > 0 then
                   ( $m[] | finding("kg-actd"; "high"; ("Can deploy " + .tgt + " as a service account"); $p;
-                      ($p.name + " can act as a service account and create " + .tgt + ", which then runs with that account permissions. This is the GCP form of passing a role.");
+                      ($p.name + " can act as a service account and create " + .tgt + ", which then runs with the permissions of that account. This is the GCP form of passing a role.");
                       "Separate serviceAccountUser from deploy permissions, and grant it only on the specific service accounts a task needs."; "privilege escalation") )
                 else
                   finding("kg-act"; "medium"; "Can act as service accounts"; $p;

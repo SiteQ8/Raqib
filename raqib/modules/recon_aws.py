@@ -19,7 +19,7 @@ def check_reconnaissance(acct):
             continue
         wild = _wild_services(acct, p)
         if "iam" in wild or "*" in wild:
-            continue  # full IAM control is reported as escalation, not read only recon
+            continue  # full IAM control is reported as escalation, not read-only recon
 
         if acct.allows(p, "iam:getaccountauthorizationdetails"):
             findings.append(_finding(

@@ -43,7 +43,7 @@ def check_log_tampering(acct):
         findings.append(_finding(
             "e" + str(n), sev, "Can weaken the audit trail", p,
             f"{_principal_label(p)} can {joined}. An intruder holding this principal would use it to reduce or erase the record of what they did.",
-            "Remove these actions from the principal, and protect logging with an organization policy so a single account cannot turn it off.",
+            "Remove these actions from the principal, and protect logging with a service control policy so a single account cannot turn it off.",
             "defense evasion",
         ))
         n += 1

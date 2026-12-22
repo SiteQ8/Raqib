@@ -1,9 +1,9 @@
 """Kubernetes exfiltration checks: the mirror of S7aba's exfil_k8s.
 
 Config maps and secrets hold data and credentials; pod logs leak secrets, tokens, and
-data. A subject that can read these cluster wide can pull that data out. Secret reading
+data. A subject that can read these cluster-wide can pull that data out. Secret reading
 is also a lateral route, so a subject that can only read secrets is left to that check.
-Read only, never calls the cluster.
+Read-only, never calls the cluster.
 """
 
 from raqib.lib.common import _finding, _principal_label

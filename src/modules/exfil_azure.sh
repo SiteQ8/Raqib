@@ -1,7 +1,7 @@
 # exfil_azure: the permission to read data broadly or carry it out. Listing storage
 # keys or minting a SAS opens every blob; reading Key Vault secrets lifts credentials;
 # exporting a disk or snapshot downloads a whole image; Cosmos DB keys open every
-# database. Read only: it reads the permission, not the data.
+# database. Read-only: it reads the permission, not the data.
 
 analyze_exfil_azure() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_azure";

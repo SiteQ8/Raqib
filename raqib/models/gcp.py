@@ -11,7 +11,7 @@ list of permissions.
     }
 
 This module resolves each member to the roles bound to it. Predefined roles are known
-by name; custom roles are read from their permissions. Read only, never calls GCP.
+by name; custom roles are read from their permissions. Read-only, never calls GCP.
 """
 
 

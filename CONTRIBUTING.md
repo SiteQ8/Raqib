@@ -4,9 +4,9 @@ This page says how Raqib is put together and what a change to it needs.
 
 ## The shape of the project
 
-Raqib reads IAM and RBAC across AWS, Azure, GCP, and Kubernetes with read only calls and reports the exposure in each. There are two paths that share one finding taxonomy, so a finding reads the same whichever ran it.
+Raqib reads IAM and RBAC across AWS, Azure, GCP, and Kubernetes with read-only calls and reports the exposure in each. There are two paths that share one finding taxonomy, so a finding reads the same whichever ran it.
 
-The bash scanner is the primary path. `raqib.sh` detects the cloud, gathers its authorization configuration with read only calls, and runs the checks over it. The models live in `src/lib` as `model_{cloud}.jq`, one per cloud, and resolve the raw export into principals with their effective permissions. The checks are a cloud by tactic matrix in `src/modules`, named `{tactic}_{cloud}.sh`, and the report is in `src/report.sh`. The cloud detection, the logging, and the shared shell helpers are in `src/lib`.
+The bash scanner is the primary path. `raqib.sh` detects the cloud, gathers its authorization configuration with read-only calls, and runs the checks over it. The models live in `src/lib` as `model_{cloud}.jq`, one per cloud, and resolve the raw export into principals with their effective permissions. The checks are a cloud by tactic matrix in `src/modules`, named `{tactic}_{cloud}.sh`, and the report is in `src/report.sh`. The cloud detection, the logging, and the shared shell helpers are in `src/lib`.
 
 The Python engine under `raqib/` mirrors the same layout for the offline and SARIF path: a model per cloud in `raqib/models`, the checks in `raqib/modules` as `{tactic}_{cloud}.py`, the shared helpers, the report, and the technique mapping in `raqib/lib`, and the command line in `raqib/__main__.py`.
 
@@ -18,7 +18,7 @@ Put it in the tactic module it belongs to, for the cloud it applies to, and add 
 
 Raqib has zero dependencies. The Python engine uses the standard library and nothing else; the bash scanner uses `jq` and the cloud CLI you are already signed in to. Please keep it that way.
 
-Human readable text, in the README, the reports, and finding messages, uses no hyphen joined words and no dashes. Write zero dependency, not the hyphen joined form. Action names and flags such as iam:PassRole and --strict are technical tokens and are fine as they are.
+Text that people read, in the README, the reports, and finding messages, uses no dashes: a comma, a colon, or a full stop does that work. A hyphen belongs only where the dictionary puts it, as in read-only calls and a made-up account. Action names and flags such as iam:PassRole and --strict stay as they are.
 
 ## Before you open a pull request
 

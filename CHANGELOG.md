@@ -5,6 +5,7 @@
 - Fix: a live scan was refused by Raqib's own guard, because it read the label in front of the command instead of the command. Live scans work again on the four clouds, writes are still refused, and two tests cover both
 - The project page and the HTML report have a new design. The page now takes every number from the engine
 - An About page, a note on the first visit and a tour of the page
+- Findings on stopping or deleting cloud logs carry the present ATT&CK number, T1685.002. MITRE moved the technique there from T1562.008 in 2026
 
 
 ## 0.15.0

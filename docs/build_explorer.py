@@ -61,7 +61,7 @@ def write_report():
     findings, summary, _ = read_sample("aws")
     meta = {"title": "AWS exposure report, sample account", "source": "samples/aws/vulnerable.json", "cloud": "aws"}
     page = report.html_report(findings, summary, meta)
-    home = '<p>What <code>raqib.py audit --html</code> writes for a made up account. <a href="./" style="color: inherit">Back to Raqib</a></p>\n</div></header>'
+    home = '<p>What <code>raqib.py audit --html</code> writes for a made-up account. <a href="./" style="color: inherit">Back to Raqib</a></p>\n</div></header>'
     page = page.replace("</div></header>", home, 1)
     with open(os.path.join(HERE, "report.html"), "w", encoding="utf-8") as fh:
         fh.write(page + "\n")

@@ -3,7 +3,7 @@
 A single identity that reaches across the tenant is a bridge an attacker crosses. A
 service principal with a role at a subscription or the management group root reaches
 every resource under it. A principal with roles in more than one subscription reaches
-across those subscriptions. Read only, never calls Azure.
+across those subscriptions. Read-only, never calls Azure.
 """
 
 import re

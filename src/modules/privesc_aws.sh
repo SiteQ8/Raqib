@@ -1,5 +1,5 @@
 # privesc_aws: administrator, the known IAM escalation paths, and service wildcards,
-# read with permissions boundary awareness. Read only.
+# read with permissions boundary awareness. Read-only.
 
 analyze_privesc_aws() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_aws";

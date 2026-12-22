@@ -7,7 +7,7 @@ The export is a List of those objects, what this produces:
     kubectl get clusterroles,clusterrolebindings,roles,rolebindings -A -o json
 
 This module resolves each subject to the rules bound to it, and notes whether a rule
-came from a cluster wide binding or a namespaced one. Read only, never calls a cluster.
+came from a cluster-wide binding or a namespaced one. Read-only, never calls a cluster.
 """
 
 

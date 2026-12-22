@@ -2,7 +2,7 @@
 
 Data in GCP sits in Cloud Storage, Secret Manager, and BigQuery. HMAC keys are
 interoperable credentials that read Cloud Storage from anywhere, outside the project
-audit, and a Cloud SQL export dumps a database to a bucket. Read only, never calls GCP.
+audit, and a Cloud SQL export dumps a database to a bucket. Read-only, never calls GCP.
 """
 
 from raqib.lib.common import _finding, _principal_label

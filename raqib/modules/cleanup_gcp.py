@@ -2,7 +2,7 @@
 
 The record in GCP is Cloud Logging, the sinks that route it, and the alerting on top.
 Deleting sinks or logs, redirecting a sink, or deleting alert policies all cut off
-what would show an intrusion. Read only, never calls GCP.
+what would show an intrusion. Read-only, never calls GCP.
 """
 
 from raqib.lib.common import _finding, _principal_label

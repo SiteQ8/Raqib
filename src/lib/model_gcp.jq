@@ -1,5 +1,5 @@
 # model_gcp.jq -- resolve a GCP get-iam-policy export (bindings, optional customRoles)
-# into members with their roles, and answer role and permission questions. Read only.
+# into members with their roles, and answer role and permission questions. Read-only.
 
 def as_array(x): if x == null then [] elif (x|type)=="array" then x else [x] end;
 

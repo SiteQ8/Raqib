@@ -1,7 +1,7 @@
 # exfil_gcp: the permission to read data broadly or carry it out. Data sits in Cloud
 # Storage, Secret Manager, and BigQuery. HMAC keys are interoperable credentials that
 # read Cloud Storage from anywhere, outside the project audit, and a Cloud SQL export
-# dumps a database to a bucket. Read only.
+# dumps a database to a bucket. Read-only.
 
 analyze_exfil_gcp() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_gcp"; custom_map as $c |

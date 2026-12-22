@@ -1,6 +1,6 @@
 # lateral_azure: a single identity that reaches across the tenant. A service principal
 # with a role at a subscription or higher is a bridge if its secret leaks. A principal
-# with roles in more than one subscription reaches across those subscriptions. Read only.
+# with roles in more than one subscription reaches across those subscriptions. Read-only.
 
 analyze_lateral_azure() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_azure";

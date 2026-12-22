@@ -1,4 +1,4 @@
-"""Raqib: a read only cloud exposure auditor.
+"""Raqib: a read-only cloud exposure auditor.
 
 Raqib reads an authorization export the account owner produced and reports the moves
 an intruder would make after a foothold, gaining more permission, reaching the next

@@ -6,7 +6,7 @@ documents attached to each. This module turns that into a set of principals, eac
 carrying the permissions it effectively has once inline policies, attached managed
 policies, and group memberships are combined.
 
-Everything here is read only. Raqib never calls AWS and never touches an account.
+Everything here is read-only. Raqib never calls AWS and never touches an account.
 It reads a file the account owner exported and reasons about it offline.
 """
 

@@ -1,7 +1,7 @@
-# persist_gcp: a durable foothold in GCP. A service account key is a long lived
+# persist_gcp: a durable foothold in GCP. A service account key is a long-lived
 # credential; a fresh service account is a new identity. Setting the IAM policy on a
 # service account binds a controlled principal to it as a stealthy back door, and a
-# scheduled job re-establishes access on a timer. Read only.
+# scheduled job re-establishes access on a timer. Read-only.
 
 analyze_persist_gcp() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_gcp"; custom_map as $c |
@@ -10,8 +10,8 @@ analyze_persist_gcp() {
         else
           ( if has_permission($p; "iam.serviceaccountkeys.create"; $c) then
               finding("pg-key"; "high"; "Can create service account keys"; $p;
-                ($p.name + " can create keys for service accounts, a long lived credential an intruder can keep using.");
-                "Remove roles/iam.serviceAccountKeyAdmin, and prefer short lived credentials."; "persistence")
+                ($p.name + " can create keys for service accounts, a long-lived credential an intruder can keep using.");
+                "Remove roles/iam.serviceAccountKeyAdmin, and prefer short-lived credentials."; "persistence")
             elif has_permission($p; "iam.serviceaccounts.create"; $c) then
               finding("pg-sa"; "medium"; "Can create service accounts"; $p;
                 ($p.name + " can create service accounts, a fresh identity an intruder can stand up.");

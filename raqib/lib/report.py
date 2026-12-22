@@ -1,5 +1,5 @@
 """Turn findings into something to read: a terminal report, a JSON document, or a
-self contained HTML page. The HTML is one file with no assets, so it can be
+self-contained HTML page. The HTML is one file with no assets, so it can be
 attached to a ticket or opened anywhere.
 
 The report is deliberately plain about what it is. A finding says what a permission
@@ -95,6 +95,7 @@ h2 { font-size: 18px; line-height: 1.4; }
 .meta { color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
 .clean, .note { padding-block: 22px; border-top: 1px solid var(--edge); }
 .note { margin-top: 10px; padding-bottom: 48px; color: var(--soft); font-size: 15px; }
+@media (max-width: 640px) { .level, .who { flex-basis: 100%; } .counts { gap: 14px 32px; } }
 @media print { body { background: none; } header { background: none; color: var(--ink); border-bottom: 2px solid var(--ink); } }
 """
 
@@ -112,7 +113,7 @@ def html_report(findings, summary, meta):
         about = [f.get("tactic", "").capitalize()]
         if tech:
             about.append("ATT&CK " + tech["id"] + " " + tech["name"])
-        refs = "".join(f'<p class="meta">{e(r)}</p>' for r in f.get("refs") or [])
+        refs = "".join(f'<p class="meta">{e(r[:1].upper() + r[1:])}</p>' for r in f.get("refs") or [])
         rows.append(
             '<section class="finding">'
             f'<div class="head"><span class="level {f["severity"]}">{f["severity"].capitalize()}</span>'

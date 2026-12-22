@@ -46,7 +46,7 @@ class TestCredentials(unittest.TestCase):
     def test_console_user_without_mfa_is_high(self):
         csv = row(password_enabled="true", mfa_active="false")
         f = credentials.check(csv, now=NOW)
-        hit = [x for x in f if "without multi factor" in x["title"]]
+        hit = [x for x in f if "without multi-factor" in x["title"]]
         self.assertTrue(hit)
         self.assertEqual(hit[0]["severity"], "high")
 
@@ -64,7 +64,7 @@ class TestCredentials(unittest.TestCase):
     def test_root_without_mfa_is_critical(self):
         csv = row(user="<root_account>", mfa_active="false")
         f = credentials.check(csv, now=NOW)
-        self.assertTrue(any("no multi factor" in t for t in titles(f)))
+        self.assertTrue(any("no multi-factor" in t for t in titles(f)))
 
 
 if __name__ == "__main__":

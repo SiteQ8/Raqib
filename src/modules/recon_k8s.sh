@@ -1,5 +1,5 @@
 # recon_k8s: the read that maps the cluster. Listing across the cluster sees every
-# workload and namespace; reading the roles and bindings maps who can do what. Read only.
+# workload and namespace; reading the roles and bindings maps who can do what. Read-only.
 
 analyze_recon_k8s() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_k8s";

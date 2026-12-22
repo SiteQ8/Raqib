@@ -2,7 +2,7 @@
 
 Listing across the cluster sees every workload, config, and namespace. Reading the
 roles and bindings maps who can do what. Both are the map an attacker reads first.
-Read only, never calls the cluster.
+Read-only, never calls the cluster.
 """
 
 from raqib.lib.common import _finding, _principal_label

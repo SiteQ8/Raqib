@@ -3,7 +3,7 @@
 The bridges an intruder crosses in GCP. A role granted to everyone is an open door. A
 default service account with a broad role is a pivot: compromise the compute it is
 attached to and inherit that reach. A group with a highly privileged role is an opaque grant,
-its membership is not visible in the IAM policy. Read only, never calls GCP.
+its membership is not visible in the IAM policy. Read-only, never calls GCP.
 """
 
 import re

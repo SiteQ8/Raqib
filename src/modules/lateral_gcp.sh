@@ -1,7 +1,7 @@
 # lateral_gcp: the bridges an intruder crosses in GCP. A role granted to everyone is
 # an open door. A default service account with a broad role is a pivot: compromise the
 # compute it is attached to and inherit that reach. A group with a highly privileged role is an
-# opaque grant, its membership is not visible in the IAM policy. Read only.
+# opaque grant, its membership is not visible in the IAM policy. Read-only.
 
 analyze_lateral_gcp() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_gcp";

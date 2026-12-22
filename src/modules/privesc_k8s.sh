@@ -2,8 +2,8 @@
 # escalate, bind, and impersonate are the classic verbs. Creating pods, or the
 # workload controllers that create pods, reaches the node and any mounted service
 # account. Exec into a pod takes over its identity. Minting service account tokens
-# or self approving a certificate signing request forges a credential. cluster-admin
-# is all of it. Read only.
+# or self-approving a certificate signing request forges a credential. cluster-admin
+# is all of it. Read-only.
 
 analyze_privesc_k8s() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_k8s";
@@ -27,7 +27,7 @@ analyze_privesc_k8s() {
                 ($s.kind + " " + $s.name + " can impersonate users, groups, or service accounts, acting with their access.");
                 "Remove the impersonate verb unless acting on behalf of others is required."; "privilege escalation") else empty end ),
           ( if can($s;"create";"pods";true) then
-              finding("kk-pod"; "high"; "Can create pods cluster wide"; $s;
+              finding("kk-pod"; "high"; "Can create pods cluster-wide"; $s;
                 ($s.kind + " " + $s.name + " can create pods in any namespace, which can mount a host path or a highly privileged service account and reach the node.");
                 "Scope pod creation to the namespaces a workload needs, and enforce a pod security standard."; "privilege escalation") else empty end ),
           ( if any(workloads[]; . as $r | (can($s;"create";$r;true) or can($s;"update";$r;true))) then

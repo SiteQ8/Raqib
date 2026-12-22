@@ -1,6 +1,6 @@
 # model_azure.jq  -- resolve an Azure export ({roleAssignments, roleDefinitions}) into
 # principals with the actions they hold, after notActions, and the broadest scope.
-# Read only reasoning.
+# Read-only reasoning.
 
 def as_array(x): if x == null then [] elif (x|type)=="array" then x else [x] end;
 def lc(x): [ as_array(x)[] | ascii_downcase ];

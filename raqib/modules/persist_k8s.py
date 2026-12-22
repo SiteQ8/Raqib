@@ -1,8 +1,8 @@
 """Kubernetes persistence checks: the mirror of S7aba's persist_k8s.
 
-A foothold is kept by binding a controlled subject to a role, cluster wide or in a
+A foothold is kept by binding a controlled subject to a role, cluster-wide or in a
 namespace, by creating a fresh service account to bind and return through, or by
-installing an admission webhook that runs on every future request. Read only.
+installing an admission webhook that runs on every future request. Read-only.
 """
 
 from raqib.lib.common import _finding, _principal_label

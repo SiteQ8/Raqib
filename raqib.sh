@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# raqib.sh -- a read only lookout over your cloud access.
+# raqib.sh -- a read-only lookout over your cloud access.
 #
 # Raqib points at the cloud you are signed in to, reads its authorization
-# configuration with read only calls, and reports the moves an intruder would make
+# configuration with read-only calls, and reports the moves an intruder would make
 # after a foothold, each with the change that closes it. The six tactics are the ones
 # S7aba runs from the attacking side, across the same four clouds.
 #
@@ -38,7 +38,7 @@ banner() {
 '  |_| \_\__,_|\__, ||_||_.__/' \
 '                 |_|'
   printf '%s' "$C_RESET"
-  printf '  %sread only cloud exposure auditor%s   %sv%s%s\n' "$C_DIM" "$C_RESET" "$C_DIM" "$RAQIB_VERSION" "$C_RESET"
+  printf '  %sread-only cloud exposure auditor%s   %sv%s%s\n' "$C_DIM" "$C_RESET" "$C_DIM" "$RAQIB_VERSION" "$C_RESET"
   printf '  %sreads your cloud, reports the exposure, changes nothing%s\n\n' "$C_DIM" "$C_RESET"
 }
 
@@ -46,9 +46,9 @@ usage() {
   printf '%s\n' \
 'Usage:' \
 '  ./raqib.sh [scan] [--cloud aws|azure|gcp|k8s] [--strict] [--json]' \
-'             scan the cloud you are signed in to, live, read only. This is the default.' \
+'             scan the cloud you are signed in to, live, read-only. This is the default.' \
 '  ./raqib.sh scan --offline EXPORT.json [--cloud CLOUD] [--strict] [--json]' \
-'             read a saved export instead of calling a cloud, for air gapped review.' \
+'             read a saved export instead of calling a cloud, for air-gapped review.' \
 '  ./raqib.sh scan --credentials' \
 '             also read the AWS credential report: root keys, console users without a' \
 '             second factor, and old keys. Needs generate-credential-report.' \
@@ -70,7 +70,7 @@ usage() {
 '' \
 'Notes:' \
 '  Live scanning needs jq and the CLI for the cloud you scan (aws, az, gcloud, kubectl),' \
-'  already signed in. Raqib only ever runs read only enumeration calls.'
+'  already signed in. Raqib only ever runs read-only enumeration calls.'
 }
 
 # run every tactic module for one cloud against a gathered or saved export
@@ -149,7 +149,7 @@ cmd_scan() {
     for c in "${targets[@]}"; do "gather_${c}" || log_warn "could not read $c, skipping"; done
   fi
 
-  # the AWS credential report is a separate read only input. gather it live only when
+  # the AWS credential report is a separate read-only input. gather it live only when
   # asked, since it needs generate-credential-report; or read one already captured.
   if [ "$creds_live" -eq 1 ] && [ -z "$cred_csv" ]; then
     if printf '%s\n' "${targets[@]}" | grep -qx aws; then
@@ -222,7 +222,7 @@ report_diff() {
 }
 
 # diff two exports: scan each, then report which findings appeared or resolved. This
-# is how a posture regression is caught between two points in time. Read only.
+# is how a posture regression is caught between two points in time. Read-only.
 cmd_diff() {
   local as_json=0 strict=0 forced_cloud="" old="" new="" pass=()
   while [ $# -gt 0 ]; do

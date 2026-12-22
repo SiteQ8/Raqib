@@ -3,7 +3,7 @@
 The escalation that matters in Kubernetes is the RBAC verbs that let a subject grant
 itself more. escalate writes a role beyond what the writer holds, bind attaches a
 subject to a highly privileged role, and impersonate lets a subject act as another. Reading
-secrets cluster wide hands over service account tokens, and creating pods reaches the
+secrets cluster-wide hands over service account tokens, and creating pods reaches the
 node. cluster-admin is all of it at once.
 """
 
@@ -46,7 +46,7 @@ def check(acct):
                 "privilege escalation"))
             n += 1
         if acct.can(p, "create", "pods", cluster_wide_only=True):
-            findings.append(_finding("kk" + str(n), "high", "Can create pods cluster wide", p,
+            findings.append(_finding("kk" + str(n), "high", "Can create pods cluster-wide", p,
                 f"{p.kind} {p.name} can create pods in any namespace, which can mount a host path or a highly privileged service account and reach the node.",
                 "Scope pod creation to the namespaces a workload needs, and enforce a pod security standard.",
                 "privilege escalation"))

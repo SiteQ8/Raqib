@@ -1,5 +1,5 @@
 # model_k8s.jq -- resolve a Kubernetes RBAC export (a List of Roles, ClusterRoles, and
-# their bindings) into subjects with their rules, marking cluster wide grants. Read only.
+# their bindings) into subjects with their rules, marking cluster-wide grants. Read-only.
 
 def as_array(x): if x == null then [] elif (x|type)=="array" then x else [x] end;
 def has_star($xs; $t): (($xs|index("*")) != null) or (($xs|index($t)) != null);
@@ -35,7 +35,7 @@ def subjects:
         else . end )
   | [ .[] ];
 
-# can the subject do verb on resource? cluster_wide_only limits to cluster wide grants,
+# can the subject do verb on resource? cluster_wide_only limits to cluster-wide grants,
 # and a rule pinned to named objects is not the broad grant we flag.
 def can($s; $verb; $resource; $cwonly):
   any($s.rules[];

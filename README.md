@@ -9,9 +9,9 @@
 
 # Raqib
 
-Raqib (راقب in Arabic, the one who keeps watch) reads who can do what in AWS, Azure, GCP or Kubernetes, with read only calls, and lists the access that would let a stolen account go further. Each finding names who holds the access, what it allows and the change that closes it.
+Raqib (راقب in Arabic, the one who keeps watch) reads who can do what in AWS, Azure, GCP or Kubernetes, with read-only calls, and lists the access that would let a stolen account go further. Each finding names who holds the access, what it allows and the change that closes it.
 
-**[Open the sample scan](https://siteq8.github.io/Raqib/)** to see the findings of four made up accounts, by cloud and by tactic.
+**[Open the sample scan](https://siteq8.github.io/Raqib/)** to see the findings of four made-up accounts, by cloud and by tactic.
 
 ![The sample scan: findings in four clouds, counted by attack tactic](docs/screenshots/sample-scan.png)
 
@@ -25,7 +25,7 @@ cd Raqib
 ./raqib.sh
 ```
 
-Raqib finds out which cloud you are signed in to and scans it. It needs `jq` and the command line tool of that cloud (`aws`, `az`, `gcloud` or `kubectl`), and nothing else.
+Raqib finds out which clouds you are signed in to and scans them. It needs `jq` and the command line tool of each cloud (`aws`, `az`, `gcloud` or `kubectl`), and nothing else.
 
 | Command | What it does |
 | --- | --- |

@@ -3,7 +3,7 @@
 The fast paths to data in Azure: listing a storage account's keys or minting a SAS,
 which open every blob; reading Key Vault secrets; exporting a disk or snapshot as a
 downloadable image; and reading Cosmos DB keys, which open every database. Each is a
-permission in the export. Read only, never calls Azure.
+permission in the export. Read-only, never calls Azure.
 """
 
 from raqib.lib.common import _finding, _principal_label

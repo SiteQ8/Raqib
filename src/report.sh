@@ -7,7 +7,7 @@ technique_for() {
     "persistence") echo "T1098 Account Manipulation" ;;
     "lateral movement") echo "T1199 Trusted Relationship" ;;
     "exfiltration") echo "T1530 Data from Cloud Storage" ;;
-    "defense evasion") echo "T1562.008 Disable or Modify Cloud Logs" ;;
+    "defense evasion") echo "T1685.002 Disable or Modify Cloud Log" ;;
     "credential exposure") echo "T1078 Valid Accounts" ;;
     "public exposure") echo "T1530 Data from Cloud Storage" ;;
     *) echo "" ;;

@@ -1,6 +1,6 @@
 # cleanup_gcp: weakening the record. The record in GCP is Cloud Logging, the sinks that
 # route it, and the alerting on top. Deleting sinks or logs, redirecting a sink, or
-# deleting alert policies all cut off what would show an intrusion. Read only.
+# deleting alert policies all cut off what would show an intrusion. Read-only.
 
 analyze_cleanup_gcp() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_gcp"; custom_map as $c |

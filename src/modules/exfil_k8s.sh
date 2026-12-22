@@ -1,6 +1,6 @@
 # exfil_k8s: reading data across the cluster. Config maps and secrets hold data and
 # credentials; pod logs leak secrets, tokens, and data. Secret reading is also a
-# lateral route, so a subject that can only read secrets is left to that check. Read only.
+# lateral route, so a subject that can only read secrets is left to that check. Read-only.
 
 analyze_exfil_k8s() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_k8s";

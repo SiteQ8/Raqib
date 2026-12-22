@@ -2,7 +2,7 @@
 # Owner or a wildcard role is full control. Writing role assignments grants itself
 # Owner; elevateAccess reaches tenant root; writing role definitions is escalation
 # once a role can be assigned. Running code on a VM, in an Automation runbook, or
-# assigning a managed identity all borrow that identity. Read only.
+# assigning a managed identity all borrow that identity. Read-only.
 
 analyze_privesc_azure() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_azure";
@@ -39,8 +39,8 @@ analyze_privesc_azure() {
             else empty end ),
           ( if allows($p; "microsoft.managedidentity/userassignedidentities/assign/action") then
               finding("kz-idassign"; "high"; "Can assign a managed identity to a resource"; $p;
-                ($p.name + " can assign a user assigned managed identity to a resource it controls, then run as that identity.");
-                "Restrict the assign action on user assigned managed identities to the members that provision them."; "privilege escalation")
+                ($p.name + " can assign a user-assigned managed identity to a resource it controls, then run as that identity.");
+                "Restrict the assign action on user-assigned managed identities to the members that provision them."; "privilege escalation")
             else empty end )
         end
     ]' "$1"

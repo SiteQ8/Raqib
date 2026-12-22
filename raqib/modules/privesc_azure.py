@@ -51,8 +51,8 @@ def check(acct):
             n += 1
         if acct.allows(p, "microsoft.managedidentity/userassignedidentities/assign/action"):
             findings.append(_finding("kz" + str(n), "high", "Can assign a managed identity to a resource", p,
-                f"{_principal_label(p)} can assign a user assigned managed identity to a resource it controls, then run as that identity.",
-                "Restrict the assign action on user assigned managed identities to the members that provision them.",
+                f"{_principal_label(p)} can assign a user-assigned managed identity to a resource it controls, then run as that identity.",
+                "Restrict the assign action on user-assigned managed identities to the members that provision them.",
                 "privilege escalation"))
             n += 1
     return findings

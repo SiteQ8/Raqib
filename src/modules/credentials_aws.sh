@@ -22,14 +22,14 @@ analyze_credentials_aws() {
                   "The root account still has an active access key. Root keys cannot be scoped and are a first target once an account is breached.";
                   "Delete the root access keys and operate through least privilege roles instead.") else empty end ),
             ( if ($u.mfa_active == "false") then
-                cfind("c-rootmfa";"critical";"Root account has no multi factor authentication";$name;"account";
+                cfind("c-rootmfa";"critical";"Root account has no multi-factor authentication";$name;"account";
                   "The root account can sign in to the console with no second factor.";
-                  "Enable a hardware or virtual multi factor device on the root account.") else empty end )
+                  "Enable a hardware or virtual multi-factor device on the root account.") else empty end )
           else
             ( if ($u.password_enabled == "true" and $u.mfa_active == "false") then
-                cfind("c-mfa";"high";"Console user without multi factor authentication";$name;"user";
+                cfind("c-mfa";"high";"Console user without multi-factor authentication";$name;"user";
                   ($name + " can sign in to the console with a password and no second factor, so a phished or reused password is enough to sign in.");
-                  "Require a multi factor device for every user with console access.") else empty end ),
+                  "Require a multi-factor device for every user with console access.") else empty end ),
             ( if ($u.access_key_1_active == "true" and $u.access_key_2_active == "true") then
                 cfind("c-twokeys";"medium";"User has two active access keys";$name;"user";
                   ($name + " has two active access keys. A second key doubles the chance one leaks and is often a forgotten credential.");
@@ -38,7 +38,7 @@ analyze_credentials_aws() {
                 {a:$u.access_key_2_active, r:$u.access_key_2_last_rotated} ][]
               | select(.a == "true" and (dsince(.r) > $maxage))
               | cfind("c-oldkey";"medium";"Access key is old and still active";$name;"user";
-                  ($name + " has an access key last rotated " + ((dsince(.r))|tostring) + " days ago and still active. A leaked long lived key stays valid until it is rotated.");
+                  ($name + " has an access key last rotated " + ((dsince(.r))|tostring) + " days ago and still active. A leaked long-lived key stays valid until it is rotated.");
                   "Rotate keys on a schedule, and delete keys that are unused.") )
           end
       ]' "$csv"

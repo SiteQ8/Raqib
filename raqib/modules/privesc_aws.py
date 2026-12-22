@@ -259,7 +259,7 @@ def check_wildcards(acct):
                         findings.append(_finding(
                             "w" + str(n), "medium" if svc not in ("iam", "sts") else "high",
                             f"Full control of {svc} through a service wildcard",
-                            p, f"{_principal_label(p)} is allowed {svc}:* , every action in a sensitive service" + (" on resource *." if s.resource_is_star else "."),
+                            p, f"{_principal_label(p)} is allowed {svc}:*, every action in a sensitive service" + (" on resource *." if s.resource_is_star else "."),
                             f"List only the {svc} actions this principal uses instead of the {svc}:* wildcard.",
                             "privilege escalation" if svc in ("iam", "sts") else "reconnaissance",
                         ))

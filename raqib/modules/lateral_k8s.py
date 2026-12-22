@@ -3,7 +3,7 @@
 The routes off one workload onto others. Reading secrets across the cluster lifts
 service account tokens from other namespaces. Proxying to the kubelet on nodes runs in
 the pods on a node. Port forwarding opens a tunnel to a pod and whatever it can reach.
-Read only, never calls the cluster.
+Read-only, never calls the cluster.
 """
 
 from raqib.lib.common import _finding, _principal_label

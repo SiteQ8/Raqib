@@ -26,7 +26,7 @@ class TestLogTampering(unittest.TestCase):
         hit = [x for x in f if "weaken the audit trail" in x["title"]]
         self.assertTrue(hit)
         self.assertEqual(hit[0]["severity"], "high")
-        self.assertEqual(hit[0]["technique"]["id"], "T1562.008")
+        self.assertEqual(hit[0]["technique"]["id"], "T1685.002")
 
     def test_scoped_tamper_is_medium(self):
         f = aws_checks(acct_user([{"Effect": "Allow", "Action": ["guardduty:DeleteDetector"], "Resource": "arn:aws:guardduty:us-east-1:111122223333:detector/x"}]))

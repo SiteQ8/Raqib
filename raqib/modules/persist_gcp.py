@@ -1,9 +1,9 @@
 """GCP persistence checks: the mirror of S7aba's persist_gcp.
 
-A durable foothold in GCP is a service account key, a long lived credential that keeps
+A durable foothold in GCP is a service account key, a long-lived credential that keeps
 working, or a fresh service account. Setting the IAM policy on a service account binds
 a controlled principal to it as a stealthy back door, and a scheduled job triggers again a
-callback on a timer. Read only, never calls GCP.
+callback on a timer. Read-only, never calls GCP.
 """
 
 from raqib.lib.common import _finding, _principal_label
@@ -17,8 +17,8 @@ def check(acct):
             continue
         if acct.has_permission(p, "iam.serviceaccountkeys.create"):
             findings.append(_finding("pg" + str(n), "high", "Can create service account keys", p,
-                f"{_principal_label(p)} can create keys for service accounts. A service account key is a long lived credential an intruder can take away and keep using.",
-                "Remove roles/iam.serviceAccountKeyAdmin, and prefer short lived credentials over keys.",
+                f"{_principal_label(p)} can create keys for service accounts. A service account key is a long-lived credential an intruder can take away and keep using.",
+                "Remove roles/iam.serviceAccountKeyAdmin, and prefer short-lived credentials over keys.",
                 "persistence"))
             n += 1
         elif acct.has_permission(p, "iam.serviceaccounts.create"):

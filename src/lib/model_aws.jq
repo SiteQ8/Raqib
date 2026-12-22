@@ -1,7 +1,7 @@
 # model_aws.jq
 # Resolve an AWS get-account-authorization-details export into principals with their
 # effective policy statements, so a check can ask whether a principal is allowed an
-# action. This reasons over the export only. It is read only.
+# action. This reasons over the export only. It is read-only.
 
 def as_array(x): if x == null then [] elif (x|type) == "array" then x else [x] end;
 def lc_list(x): [ as_array(x)[] | ascii_downcase ];

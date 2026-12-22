@@ -22,7 +22,7 @@ BANNER = r"""
  | |_) |  / _` | / _` || | | '_ \
  |  _ <  | (_| || (_| || | | |_) |
  |_| \_\  \__,_| \__, ||_| |_.__/
-                    |_|   read only cloud exposure auditor
+                    |_|   read-only cloud exposure auditor
 """
 
 
@@ -246,7 +246,7 @@ def cmd_paths(args):
         print("    " + m["enables"])
         print()
     print("It also checks role trust policies for principals that are public,")
-    print("cross account, or federated without a condition, and flags wildcard")
+    print("cross-account, or federated without a condition, and flags wildcard")
     print("permissions on sensitive services.")
     return 0
 
@@ -254,7 +254,7 @@ def cmd_paths(args):
 def build_parser():
     p = argparse.ArgumentParser(
         prog="raqib",
-        description="Read only cloud exposure auditor for AWS, Azure, GCP, and Kubernetes. Reads an authorization export and reports the moves an intruder would make after a foothold.",
+        description="Read-only cloud exposure auditor for AWS, Azure, GCP, and Kubernetes. Reads an authorization export and reports the moves an intruder would make after a foothold.",
         epilog="AWS: aws iam get-account-authorization-details > export.json  |  see the README for Azure, GCP, and Kubernetes",
     )
     p.add_argument("--version", action="version", version="raqib " + __version__)
@@ -267,7 +267,7 @@ def build_parser():
     a.add_argument("--max-key-age", type=int, default=90, metavar="DAYS", help="access key age that counts as stale (default 90)")
     a.add_argument("--json", action="store_true", help="write the findings as JSON")
     a.add_argument("--sarif", action="store_true", help="write SARIF for upload to code scanning")
-    a.add_argument("--html", action="store_true", help="write a self contained HTML report to stdout")
+    a.add_argument("--html", action="store_true", help="write a self-contained HTML report to stdout")
     a.add_argument("-o", "--output", metavar="FILE", help="also write an HTML report to this file")
     a.add_argument("--title", help="a title for the report")
     a.add_argument("--strict", action="store_true", help="exit 1 when a critical or high finding is present")
@@ -307,14 +307,14 @@ COVERAGE = [
      {"aws": "the known IAM escalation paths, administrator, and service wildcards, with boundary awareness",
       "azure": "Owner, writing role assignments or role definitions, elevateAccess, and running as a managed identity via a VM, a runbook, or an identity assignment",
       "gcp": "Owner, setIamPolicy, impersonation and signing, acting as a service account to deploy on Cloud Functions, Compute, or Cloud Run, rewriting a custom role, and running as the Cloud Build or Deployment Manager service account",
-      "k8s": "cluster-admin, the escalate, bind, and impersonate verbs, creating pods or the workloads that create them, exec into pods, minting service account tokens, and self approving certificate requests"}),
+      "k8s": "cluster-admin, the escalate, bind, and impersonate verbs, creating pods or the workloads that create them, exec into pods, minting service account tokens, and self-approving certificate requests"}),
     ("persist", "persistence",
      {"aws": "creating a user or role and granting it access, and a second active access key",
       "azure": "federated credentials on a managed identity, new managed identities, Automation accounts, and standing role assignments",
       "gcp": "service account keys and service accounts, granting lasting access to a service account, and scheduled jobs",
       "k8s": "cluster role bindings, role bindings, service accounts, and admission webhooks"}),
     ("lateral", "lateral movement",
-     {"aws": "role trust that is public, cross account, or federated without a condition",
+     {"aws": "role trust that is public, cross-account, or federated without a condition",
       "azure": "a service principal with reach across a subscription or higher, and an identity that spans multiple subscriptions",
       "gcp": "a role granted to everyone, a default service account with a broad role, and a group holding Owner or Editor",
       "k8s": "reading secrets across the cluster, reaching the kubelet on nodes, and port forwarding to pods"}),

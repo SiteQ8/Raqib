@@ -5,7 +5,7 @@ def _technique_for(f):
     title = f.get("title", "")
     refs = " ".join(f.get("refs", []))
     if tactic == "defense evasion":
-        return {"id": "T1562.008", "name": "Impair Defenses: Disable or Modify Cloud Logs"}
+        return {"id": "T1685.002", "name": "Disable or Modify Tools: Disable or Modify Cloud Log"}
     if tactic == "lateral movement":
         return {"id": "T1199", "name": "Trusted Relationship"}
     if tactic == "reconnaissance":

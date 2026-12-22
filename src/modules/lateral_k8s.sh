@@ -1,7 +1,7 @@
 # lateral_k8s: the routes off one workload onto others. Reading secrets across the
 # cluster lifts service account tokens from other namespaces. Proxying to the kubelet
 # on nodes runs in the pods on that node. Port forwarding opens a tunnel to a pod and
-# whatever it can reach. Read only.
+# whatever it can reach. Read-only.
 
 analyze_lateral_k8s() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_k8s";

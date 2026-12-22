@@ -1,5 +1,5 @@
 # Logging helpers for Raqib. Colour when the terminal supports it, plain otherwise.
-# Read only note: this file prints, it never changes anything.
+# Read-only note: this file prints, it never changes anything.
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   C_RESET=$'\033[0m'; C_DIM=$'\033[2m'; C_BOLD=$'\033[1m'

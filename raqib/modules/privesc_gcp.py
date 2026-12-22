@@ -4,7 +4,7 @@ Beyond Owner and control of the project IAM policy, GCP escalation runs through
 service accounts: impersonating or signing as one, acting as one to deploy a
 resource that then runs as it (the GCP form of passing a role), rewriting a custom
 role granted to the member, and running as a highly privileged default service account by
-starting a build or a deployment. Read only, never calls GCP.
+starting a build or a deployment. Read-only, never calls GCP.
 """
 
 from raqib.lib.common import _finding, _principal_label
@@ -45,7 +45,7 @@ def check(acct):
         if acct.has_permission(p, "iam.roles.update"):
             findings.append(_finding("kg" + str(n), "high", "Can rewrite a custom role it holds", p,
                 f"{_principal_label(p)} can update a custom role, so it can add permissions to a role granted to itself.",
-                "Remove roles/iam.roleAdmin unless this member curates custom roles, and keep it off members the role is granted to.",
+                "Remove roles/iam.roleAdmin unless this member looks after custom roles, and keep it off members the role is granted to.",
                 "privilege escalation"))
             n += 1
         if any(acct.has_permission(p, x) for x in IMPERSONATE):
@@ -59,7 +59,7 @@ def check(acct):
             if matched:
                 for perm, tgt in matched:
                     findings.append(_finding("kg" + str(n), "high", f"Can deploy {tgt} as a service account", p,
-                        f"{_principal_label(p)} can act as a service account and create {tgt}, which then runs with that account permissions. This is the GCP form of passing a role.",
+                        f"{_principal_label(p)} can act as a service account and create {tgt}, which then runs with the permissions of that account. This is the GCP form of passing a role.",
                         "Separate serviceAccountUser from deploy permissions, and grant it only on the specific service accounts a task needs.",
                         "privilege escalation"))
                     n += 1

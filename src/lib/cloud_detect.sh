@@ -1,5 +1,5 @@
 # cloud_detect.sh -- work out which clouds can be scanned, and gather each one's
-# authorization export with read only calls. Every gather call is enumeration only:
+# authorization export with read-only calls. Every gather call is enumeration only:
 # it lists and reads configuration, it never creates, changes, or deletes anything,
 # and it never reads the contents of a secret, object, or key.
 
@@ -24,12 +24,12 @@ detect_from_file() {
 }
 
 gather_aws() {
-  log_step "reading AWS IAM (get-account-authorization-details, read only)"
+  log_step "reading AWS IAM (get-account-authorization-details, read-only)"
   run_readonly aws aws iam get-account-authorization-details --output json > "$WORKDIR/aws.json"
 }
 
 gather_azure() {
-  log_step "reading Azure RBAC (role assignment list and role definition list, read only)"
+  log_step "reading Azure RBAC (role assignment list and role definition list, read-only)"
   run_readonly az az role assignment list --all -o json > "$WORKDIR/az_assign.json"
   run_readonly az az role definition list -o json > "$WORKDIR/az_defs.json"
   jq -n --slurpfile a "$WORKDIR/az_assign.json" --slurpfile d "$WORKDIR/az_defs.json" \
@@ -38,17 +38,17 @@ gather_azure() {
 
 gather_gcp() {
   local proj; proj="$(gcloud config get-value project 2>/dev/null)"
-  log_step "reading GCP IAM policy for project $proj (get-iam-policy, read only)"
+  log_step "reading GCP IAM policy for project $proj (get-iam-policy, read-only)"
   run_readonly gcloud gcloud projects get-iam-policy "$proj" --format=json > "$WORKDIR/gcp.json"
 }
 
 gather_k8s() {
-  log_step "reading Kubernetes RBAC (get clusterroles, roles, and their bindings, read only)"
+  log_step "reading Kubernetes RBAC (get clusterroles, roles, and their bindings, read-only)"
   run_readonly kubectl kubectl get clusterroles,clusterrolebindings,roles,rolebindings -A -o json > "$WORKDIR/k8s.json"
 }
 
 gather_aws_credentials() {
-  log_step "reading the AWS credential report (generate and get, read only report)"
+  log_step "reading the AWS credential report (generate and get, read-only report)"
   run_readonly aws aws iam generate-credential-report >/dev/null 2>&1 || true
   # the report can take a moment to become ready; poll a few times
   local i out
@@ -64,7 +64,7 @@ gather_aws_credentials() {
 }
 
 gather_aws_exposure() {
-  log_step "reading S3, SQS, SNS, Lambda, Secrets Manager, and KMS resource policies (list and get, read only)"
+  log_step "reading S3, SQS, SNS, Lambda, Secrets Manager, and KMS resource policies (list and get, read-only)"
   local acct; acct="$(run_readonly aws aws sts get-caller-identity --query Account --output text 2>/dev/null)"
   local blist="$WORKDIR/_bnames.txt" klist="$WORKDIR/_knames.txt"
   local tmpb="$WORKDIR/_buckets.jsonl" tmpk="$WORKDIR/_keys.jsonl"
