@@ -9,7 +9,7 @@ description = "A read only cloud exposure auditor for AWS, Azure, GCP, and Kuber
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "SiteQ8" }]
+authors = [{ name = "Ali AlEnezi" }]
 keywords = ["aws", "azure", "gcp", "kubernetes", "iam", "rbac", "security", "privilege-escalation", "cspm", "least-privilege", "blue-team"]
 classifiers = [
   "Development Status :: 4 - Beta",

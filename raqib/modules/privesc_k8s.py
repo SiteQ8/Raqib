@@ -2,7 +2,7 @@
 
 The escalation that matters in Kubernetes is the RBAC verbs that let a subject grant
 itself more. escalate writes a role beyond what the writer holds, bind attaches a
-subject to a powerful role, and impersonate lets a subject act as another. Reading
+subject to a highly privileged role, and impersonate lets a subject act as another. Reading
 secrets cluster wide hands over service account tokens, and creating pods reaches the
 node. cluster-admin is all of it at once.
 """
@@ -35,7 +35,7 @@ def check(acct):
             n += 1
         if acct.can(p, "bind", "clusterroles", cluster_wide_only=True) or acct.can(p, "bind", "roles"):
             findings.append(_finding("kk" + str(n), "high", "Can bind itself to any role", p,
-                f"{p.kind} {p.name} holds the bind verb, which lets it bind itself to a more powerful role such as cluster-admin.",
+                f"{p.kind} {p.name} holds the bind verb, which lets it bind itself to a more privileged role such as cluster-admin.",
                 "Remove the bind verb from this subject's roles.",
                 "privilege escalation"))
             n += 1
@@ -47,13 +47,13 @@ def check(acct):
             n += 1
         if acct.can(p, "create", "pods", cluster_wide_only=True):
             findings.append(_finding("kk" + str(n), "high", "Can create pods cluster wide", p,
-                f"{p.kind} {p.name} can create pods in any namespace, which can mount a host path or a powerful service account and reach the node.",
+                f"{p.kind} {p.name} can create pods in any namespace, which can mount a host path or a highly privileged service account and reach the node.",
                 "Scope pod creation to the namespaces a workload needs, and enforce a pod security standard.",
                 "privilege escalation"))
             n += 1
         if any(acct.can(p, "create", r, cluster_wide_only=True) or acct.can(p, "update", r, cluster_wide_only=True) for r in WORKLOADS):
             findings.append(_finding("kk" + str(n), "high", "Can create workloads that run pods", p,
-                f"{p.kind} {p.name} can create or change workload controllers such as deployments and daemonsets, which spawn pods that can mount a host path or a powerful service account and reach the node.",
+                f"{p.kind} {p.name} can create or change workload controllers such as deployments and daemonsets, which spawn pods that can mount a host path or a highly privileged service account and reach the node.",
                 "Scope workload creation to the namespaces a team owns, and enforce a pod security standard.",
                 "privilege escalation"))
             n += 1
@@ -65,7 +65,7 @@ def check(acct):
             n += 1
         if acct.can(p, "create", "serviceaccounts/token", cluster_wide_only=True):
             findings.append(_finding("kk" + str(n), "high", "Can mint tokens for service accounts", p,
-                f"{p.kind} {p.name} can create tokens for service accounts, minting a credential for a more powerful identity.",
+                f"{p.kind} {p.name} can create tokens for service accounts, minting a credential for a more privileged identity.",
                 "Remove create on serviceaccounts/token unless this subject issues tokens for a workload.",
                 "privilege escalation"))
             n += 1

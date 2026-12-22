@@ -2,7 +2,7 @@
 
 The bridges an intruder crosses in GCP. A role granted to everyone is an open door. A
 default service account with a broad role is a pivot: compromise the compute it is
-attached to and inherit that reach. A group with a powerful role is an opaque grant,
+attached to and inherit that reach. A group with a highly privileged role is an opaque grant,
 its membership is not visible in the IAM policy. Read only, never calls GCP.
 """
 
@@ -33,7 +33,7 @@ def check(acct):
                 "lateral movement"))
             n += 1
         if (p.member or "").startswith("group:") and (acct.has_role(p, "roles/owner") or acct.has_role(p, "roles/editor")):
-            findings.append(_finding("lg" + str(n), "medium", "A group holds a powerful role", p,
+            findings.append(_finding("lg" + str(n), "medium", "A group holds a highly privileged role", p,
                 f"{_principal_label(p)} is a group granted Owner or Editor. The membership is managed outside the project, so who holds this access is not visible in the IAM policy.",
                 "Confirm the group membership is controlled and reviewed, and prefer scoped roles over Owner or Editor on a group.",
                 "lateral movement"))

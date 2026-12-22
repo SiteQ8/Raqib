@@ -3,8 +3,8 @@
 #
 # Raqib points at the cloud you are signed in to, reads its authorization
 # configuration with read only calls, and reports the moves an intruder would make
-# after a foothold, each with the change that closes it. It is the defensive mirror of
-# an offensive framework that runs the same six tactics across the same four clouds.
+# after a foothold, each with the change that closes it. The six tactics are the ones
+# S7aba runs from the attacking side, across the same four clouds.
 #
 # Raqib never creates, changes, or deletes anything, and never reads the contents of a
 # secret, object, or key. It reads who can do what, and reports it.
@@ -104,7 +104,7 @@ cmd_defends() {
     printf '\n\n'
   done
   printf '  %sModules live in src/modules as {tactic}_{cloud}.sh, the shared models in%s\n' "$C_DIM" "$C_RESET"
-  printf '  %ssrc/lib as model_{cloud}.jq, mirroring the offensive framework module for module.%s\n\n' "$C_DIM" "$C_RESET"
+  printf '  %ssrc/lib as model_{cloud}.jq. S7aba uses the same module names on the attacking side.%s\n\n' "$C_DIM" "$C_RESET"
 }
 
 cmd_scan() {

@@ -68,95 +68,83 @@ def as_json(findings, summary, meta):
     }, indent=2)
 
 
-_TACTIC_NOTE = {
-    "privilege escalation": "a way to gain more permission than intended",
-    "lateral movement": "a way to reach another principal or account",
-    "reconnaissance": "broad visibility an attacker would use to plan",
-    "persistence": "a way to keep access once gained",
-    "exposure": "a credential or setting an attacker would exploit",
-}
+# the page an export turns into: one file, no assets, and it prints as it looks
+_PAGE_STYLE = """
+:root { --ground: #f2f5f8; --panel: #ffffff; --deep: #1c3f60; --ink: #14263a; --soft: #4b5e71; --line: #d3dce5; --edge: #8197ab;
+  --critical: #a81e14; --high: #a34608; --medium: #735a00; --low: #3f6079; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+h1, h2, p, dl, dd { margin: 0; }
+header { background: var(--deep); color: var(--panel); }
+.wrap { width: min(980px, 100% - 40px); margin-inline: auto; }
+header .wrap { padding-block: 34px 30px; }
+h1 { font-size: 28px; line-height: 1.25; }
+header p { margin-top: 6px; }
+.counts { display: flex; flex-wrap: wrap; gap: 14px 44px; padding-block: 26px 8px; }
+.counts div { display: flex; flex-direction: column-reverse; }
+.counts dt { color: var(--soft); font-size: 15px; }
+.counts dd { font-weight: 700; font-size: 32px; line-height: 1.15; }
+.finding { padding-block: 22px; border-top: 1px solid var(--line); break-inside: avoid; }
+.finding:first-of-type { border-top-color: var(--edge); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+h2 { font-size: 18px; line-height: 1.4; }
+.level { font-weight: 700; font-size: 15px; }
+.critical { color: var(--critical); } .high { color: var(--high); } .medium { color: var(--medium); } .low { color: var(--low); }
+.who { color: var(--soft); font-size: 15px; overflow-wrap: anywhere; }
+.finding p { max-width: 76ch; margin-top: 8px; }
+.meta { color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
+.clean, .note { padding-block: 22px; border-top: 1px solid var(--edge); }
+.note { margin-top: 10px; padding-bottom: 48px; color: var(--soft); font-size: 15px; }
+@media print { body { background: none; } header { background: none; color: var(--ink); border-bottom: 2px solid var(--ink); } }
+"""
 
 
 def html_report(findings, summary, meta):
     e = html.escape
     title = meta.get("title") or "IAM exposure report"
-    cc = summary["counts"]
-    sev_colors = {"critical": "#e5484d", "high": "#e5844b", "medium": "#d9a441", "low": "#8a94a6"}
-
-    cards = "".join(
-        f'<div class="stat"><div class="num" style="color:{sev_colors[s]}">{cc[s]}</div><div class="lbl">{s}</div></div>'
-        for s in SEV_ORDER
+    counts = "".join(
+        f'<div><dt>{s.capitalize()}</dt><dd class="{s}">{summary["counts"][s]}</dd></div>' for s in SEV_ORDER
     )
-
     rows = []
-    if not findings:
-        rows.append('<div class="clean">Nothing to flag by the rules Raqib checks. That means the export named nothing these rules look for, not that the account is secure.</div>')
-    else:
-        for f in findings:
-            who = ""
-            if f.get("principal"):
-                who = f'<span class="who">{e(f["principal"]["kind"])} {e(f["principal"]["name"])}</span>'
-            refs = ""
-            if f.get("refs"):
-                refs = '<div class="refs">' + " ".join(e(r) for r in f["refs"]) + "</div>"
-            tactic = f.get("tactic", "")
-            tnote = _TACTIC_NOTE.get(tactic, "")
-            tech = f.get("technique")
-            techspan = ""
-            if tech:
-                techspan = f'<span class="tech">{e(tech["id"])} {e(tech["name"])}</span>'
-            rows.append(
-                f'<div class="finding" data-sev="{f["severity"]}">'
-                f'<div class="bar" style="background:{sev_colors[f["severity"]]}"></div>'
-                f'<div class="body">'
-                f'<div class="head"><span class="sev" style="color:{sev_colors[f["severity"]]}">{f["severity"]}</span>'
-                f'<span class="ttl">{e(f["title"])}</span>{who}</div>'
-                f'<div class="detail">{e(f["detail"])}</div>'
-                f'<div class="fix"><span class="fixlbl">fix</span> {e(f["fix"])}</div>'
-                f'<div class="tactic">defends against: {e(tactic)}{(" &middot; " + e(tnote)) if tnote else ""} {techspan}</div>'
-                f'{refs}</div></div>'
-            )
+    for f in findings:
+        who = f.get("principal")
+        tech = f.get("technique")
+        about = [f.get("tactic", "").capitalize()]
+        if tech:
+            about.append("ATT&CK " + tech["id"] + " " + tech["name"])
+        refs = "".join(f'<p class="meta">{e(r)}</p>' for r in f.get("refs") or [])
+        rows.append(
+            '<section class="finding">'
+            f'<div class="head"><span class="level {f["severity"]}">{f["severity"].capitalize()}</span>'
+            f'<h2>{e(f["title"])}</h2>'
+            + (f'<span class="who">{e(who["kind"])} {e(who["name"])}</span>' if who else "")
+            + f'</div><p>{e(f["detail"][:1].upper() + f["detail"][1:])}</p><p><b>How to close it:</b> {e(f["fix"])}</p>'
+            f'<p class="meta">{e(", ".join(a for a in about if a))}</p>{refs}</section>'
+        )
+    if not rows:
+        rows.append('<p class="clean">None of the checks matched this export.</p>')
+    source = f', read from {e(meta["source"])}' if meta.get("source") else ""
 
     return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="generator" content="Raqib">
-<style>
-:root{{--bg:#0e1320;--panel:#161f31;--line:#26314a;--text:#e8edf6;--dim:#93a1ba;--accent:#4bd6c8}}
-*{{box-sizing:border-box}}
-body{{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:28px}}
-.wrap{{max-width:900px;margin:0 auto}}
-h1{{font-size:22px;margin:0 0 4px}}
-.sub{{color:var(--dim);font-size:13px;margin-bottom:20px}}
-.stats{{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap}}
-.stat{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px;min-width:96px;text-align:center}}
-.num{{font-size:28px;font-weight:700;line-height:1}}
-.lbl{{color:var(--dim);font-size:12px;margin-top:4px;text-transform:capitalize}}
-.finding{{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}}
-.bar{{width:5px;flex:none}}
-.body{{padding:13px 16px;min-width:0}}
-.head{{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}}
-.sev{{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-right:8px}}
-.ttl{{font-weight:650;font-size:15px;margin-right:8px}}
-.who{{color:var(--dim);font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}}
-.detail{{color:var(--text);opacity:.92;font-size:13.5px;margin-top:6px}}
-.fix{{color:var(--dim);font-size:13px;margin-top:7px}}
-.fixlbl{{color:var(--accent);font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.5px;margin-right:4px}}
-.tactic{{color:var(--dim);font-size:11.5px;margin-top:8px;opacity:.85}}
-.tech{{color:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;opacity:.9;margin-left:2px}}
-.refs{{color:var(--dim);font-size:11px;margin-top:4px;font-family:ui-monospace,Menlo,Consolas,monospace;opacity:.7}}
-.clean{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;color:var(--dim)}}
-.note{{color:var(--dim);font-size:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}}
-.mark{{color:var(--accent);font-weight:600}}
-</style></head>
-<body><div class="wrap">
+<style>{_PAGE_STYLE}</style>
+</head>
+<body>
+<header><div class="wrap">
 <h1>{e(title)}</h1>
-<div class="sub">{e(str(summary["principals_with_findings"]))} of {e(str(summary["principals"]))} principals have a finding{(" &middot; from " + e(meta["source"])) if meta.get("source") else ""}</div>
-<div class="stats">{cards}</div>
+<p>{summary["principals_with_findings"]} of {summary["principals"]} principals have a finding{source}</p>
+</div></header>
+<main class="wrap">
+<dl class="counts">{counts}</dl>
 {"".join(rows)}
-<div class="note">A finding says what a permission would allow, not that it was used. A clean report means the export named nothing these rules look for, not that the account is secure. Read only analysis by <span class="mark">Raqib</span>.</div>
-</div></body></html>"""
+<p class="note">A finding says what a permission would allow, not that it was used. A report with no findings means that none of the checks matched, not that the account is secure. Written by Raqib, which only reads.</p>
+</main>
+</body>
+</html>"""
 
 
 def sarif(findings, meta):

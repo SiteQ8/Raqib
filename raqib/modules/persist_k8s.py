@@ -16,7 +16,7 @@ def check(acct):
             continue
         if acct.can(p, "create", "clusterrolebindings", cluster_wide_only=True):
             findings.append(_finding("pk" + str(n), "high", "Can create cluster role bindings", p,
-                f"{p.kind} {p.name} can create cluster role bindings, so it can bind a subject it controls to a powerful role and keep access.",
+                f"{p.kind} {p.name} can create cluster role bindings, so it can bind a subject it controls to a highly privileged role and keep access.",
                 "Remove create on clusterrolebindings unless this subject administers RBAC.",
                 "persistence"))
             n += 1

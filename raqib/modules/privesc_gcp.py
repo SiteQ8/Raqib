@@ -3,7 +3,7 @@
 Beyond Owner and control of the project IAM policy, GCP escalation runs through
 service accounts: impersonating or signing as one, acting as one to deploy a
 resource that then runs as it (the GCP form of passing a role), rewriting a custom
-role granted to the member, and running as a powerful default service account by
+role granted to the member, and running as a highly privileged default service account by
 starting a build or a deployment. Read only, never calls GCP.
 """
 
@@ -50,7 +50,7 @@ def check(acct):
             n += 1
         if any(acct.has_permission(p, x) for x in IMPERSONATE):
             findings.append(_finding("kg" + str(n), "high", "Can impersonate service accounts", p,
-                f"{_principal_label(p)} can mint tokens for or sign as a service account, borrowing the access of a more powerful one.",
+                f"{_principal_label(p)} can mint tokens for or sign as a service account, borrowing the access of a more privileged one.",
                 "Remove roles/iam.serviceAccountTokenCreator unless this member must impersonate a specific service account.",
                 "privilege escalation"))
             n += 1

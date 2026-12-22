@@ -81,9 +81,9 @@ class TestGcpFindings(unittest.TestCase):
         findings, _, _ = audit(load("vulnerable.json"))
         self.assertTrue(any("default service account holds a broad role" in f["title"] and f["severity"] == "high" for f in findings))
 
-    def test_group_powerful_role_flagged(self):
+    def test_group_with_a_privileged_role_flagged(self):
         findings, _, _ = audit(load("vulnerable.json"))
-        self.assertTrue(any("group holds a powerful role" in f["title"] and f["severity"] == "medium" for f in findings))
+        self.assertTrue(any("group holds a highly privileged role" in f["title"] and f["severity"] == "medium" for f in findings))
 
     def test_hmac_keys_exfil_flagged(self):
         findings, _, _ = audit(load("vulnerable.json"))

@@ -1,6 +1,6 @@
 # Contributing to Raqib
 
-Thank you for helping make Raqib a better lookout. It stays small and sharp, so a few things keep it that way.
+This page says how Raqib is put together and what a change to it needs.
 
 ## The shape of the project
 

@@ -9,7 +9,7 @@ analyze_persist_k8s() {
         else
           ( if can($s;"create";"clusterrolebindings";true) then
               finding("pk-crb"; "high"; "Can create cluster role bindings"; $s;
-                ($s.kind + " " + $s.name + " can create cluster role bindings, binding a subject it controls to a powerful role.");
+                ($s.kind + " " + $s.name + " can create cluster role bindings, binding a subject it controls to a highly privileged role.");
                 "Remove create on clusterrolebindings unless this subject administers RBAC."; "persistence") else empty end ),
           ( if can($s;"create";"rolebindings";true) then
               finding("pk-rb"; "medium"; "Can create role bindings across namespaces"; $s;

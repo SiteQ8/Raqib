@@ -1,16 +1,23 @@
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="Raqib">
+  </picture>
+</p>
+<!-- /logo -->
+
 # Raqib
 
-A read only lookout over your cloud access. Point Raqib at the cloud you are signed in to and it reads your live authorization configuration with read only calls, then reports the moves an intruder would make after a foothold: mapping the account, turning access into more, planting something to keep it, reaching the next principal, pulling the data out, and turning off the logging that would record it. Each finding says why it is exploitable and the change that closes it.
+Raqib (راقب in Arabic, the one who keeps watch) reads who can do what in AWS, Azure, GCP or Kubernetes, with read only calls, and lists the access that would let a stolen account go further. Each finding names who holds the access, what it allows and the change that closes it.
 
-Raqib (راقب, one who watches over) is the defensive mirror of an offensive framework that runs those same six tactics across AWS, Azure, GCP, and Kubernetes. It reads who can do what, and reports it. It never creates, changes, or deletes anything, and it never reads the contents of a secret, an object, or a key.
+**[Open the sample scan](https://siteq8.github.io/Raqib/)** to see the findings of four made up accounts, by cloud and by tactic.
 
-Live demo, an interactive report across all four clouds: https://siteq8.github.io/Raqib/report.html
+![The sample scan: findings in four clouds, counted by attack tactic](docs/screenshots/sample-scan.png)
 
-![The Raqib explorer: findings across AWS, Azure, GCP, and Kubernetes, filtered by cloud, tactic, and severity](docs/report.png)
+## Run it
 
-## Scan your cloud
-
-No file to export and hand over. Sign in to your cloud the way you already do, then run Raqib. It detects which cloud you are in, reads its authorization configuration, and prints the report.
+Sign in to your cloud the way you always do, then:
 
 ```
 git clone https://github.com/SiteQ8/Raqib.git
@@ -18,109 +25,128 @@ cd Raqib
 ./raqib.sh
 ```
 
-That is the whole thing. Point it at a cloud, read the exposure, change nothing.
+Raqib finds out which cloud you are signed in to and scans it. It needs `jq` and the command line tool of that cloud (`aws`, `az`, `gcloud` or `kubectl`), and nothing else.
 
-```
-./raqib.sh                       scan whatever cloud you are signed in to, live
-./raqib.sh --cloud aws           scan one named cloud
-./raqib.sh scan --credentials    also read the AWS credential report
-./raqib.sh scan --exposure       also read S3, SQS, SNS, Lambda, Secrets Manager, and KMS policies for exposure
-./raqib.sh scan --strict         exit non zero if a critical or high finding is present
-./raqib.sh scan --json           machine readable findings
-./raqib.sh defends               print the whole cloud by tactic map of what Raqib checks
-./raqib.sh diff OLD.json NEW.json compare two exports, report findings that appeared or resolved
-./raqib.sh score                 rate the posture and rank the principals to fix first
-```
+| Command | What it does |
+| --- | --- |
+| `./raqib.sh` | Scans every cloud you are signed in to |
+| `./raqib.sh --cloud aws` | Scans one of `aws`, `azure`, `gcp`, `k8s` |
+| `./raqib.sh scan --credentials` | Adds the AWS credential report: root keys, console users without a second factor, old keys still active. `--max-key-age DAYS` sets what counts as old, 90 by default |
+| `./raqib.sh scan --exposure` | Adds the resource policies of S3, SQS, SNS, Lambda, Secrets Manager and KMS, and flags those left open to the public or to another account |
+| `./raqib.sh scan --json` | Writes the findings as JSON |
+| `./raqib.sh scan --strict` | Exits with an error when there is a critical or high finding |
+| `./raqib.sh score` | Grades the account from A to F and ranks whose access to fix first |
+| `./raqib.sh diff old.json new.json` | Shows what appeared and what was closed between two exports |
+| `./raqib.sh defends` | Lists the checks by cloud and tactic |
 
-For AWS, `--credentials` adds what IAM policy cannot show: a root account with an active access key or no multi factor authentication, a console user without a second factor, and access keys that are old and still active. It reads the credential report, which describes the account and changes no principal. Pass `--max-key-age DAYS` to set what counts as old, and `--credential-report FILE` to read a report you already captured.
+## What it reads
 
-For AWS, `--exposure` reads the resource policies of S3 buckets, SQS queues, SNS topics, Lambda functions, Secrets Manager secrets, and KMS keys, and flags any left open to the public or another account: a bucket public through its policy, a queue or topic anyone can use, a function anyone can invoke, a secret anyone can read, a KMS key policy that allows any principal, and any of these that grants an external account access. This reads the resource policy, it never reads an object, a message, a secret value, or decrypts anything. Pass `--resource-policies FILE` to read policies you already captured.
-
-`score` rates the posture of a scan, a grade and a number, and then ranks the principals that carry the most risk so there is a clear order to fix in, worst severity and most findings first. It reads the same findings the scan prints, so `raqib.sh score` and `raqib.sh score --offline export.json` both work, and `python -m raqib score export.json` is the same in the engine.
-
-`diff` scans two exports and reports which findings appeared and which resolved between them, so a posture regression is caught between two points in time. Detected per file, or pass `--cloud`; add `--strict` to exit non zero when a finding appeared, for a pipeline that fails on new exposure. The Python engine has the same command, `python -m raqib diff OLD.json NEW.json`.
-
-Live scanning needs `jq` and the CLI for the cloud you are scanning (`aws`, `az`, `gcloud`, or `kubectl`), already signed in. Nothing else.
-
-## Read only, and how Raqib holds to it
-
-Raqib audits. It does not act. Every call it makes is a read: it lists and describes authorization configuration and nothing more. It has no code path that writes, and a guard refuses any command that is not one of the read only calls below, so a wrong turn cannot change a cloud.
-
-| cloud | Raqib reads, read only | Raqib never |
+| Cloud | Commands | What it works out |
 | --- | --- | --- |
-| AWS | `iam get-account-authorization-details` | creates, changes, or deletes, or reads a secret value |
-| Azure | `role assignment list`, `role definition list` | writes a role assignment or reads a Key Vault secret |
-| GCP | `projects get-iam-policy` | sets an IAM policy or reads an object |
-| Kubernetes | `get clusterroles,clusterrolebindings,roles,rolebindings` | applies, deletes, or reads a Secret payload |
+| AWS | `iam get-account-authorization-details` | Inline, attached and group policies of every user and role, with permissions boundaries |
+| Azure | `role assignment list`, `role definition list` | Who holds which role, at which scope, and what the role allows |
+| GCP | `projects get-iam-policy` | The members of a project and their predefined and custom roles |
+| Kubernetes | `get clusterroles,clusterrolebindings,roles,rolebindings` | Which subject ends up with which verbs, in one namespace or in all of them |
 
-Exfiltration findings read the permission to move data, by inspecting the authorization configuration. Raqib checks whether a principal is allowed to read every secret; it never calls the API that returns the secret. The check is on the grant, not the data.
+These commands pass through a guard in `src/lib/utils.sh`, and it refuses any command that is not on its list of reads. Raqib creates, changes and deletes nothing. It can tell you that an account is allowed to read every secret, and it never asks for the secret, an object or a key.
 
-## Four clouds, one lookout
+## What it looks for
 
-Each cloud has its own authorization model, so Raqib reads each one natively and reports the same six tactics in that cloud's own terms.
+| Tactic | Some of the access that is flagged |
+| --- | --- |
+| Reconnaissance | Dumping the whole IAM configuration, Reader over a subscription, Viewer over a project, listing the whole cluster |
+| Privilege escalation | 21 known IAM paths in AWS, Owner and writing role assignments in Azure, setting the IAM policy or acting as a service account in GCP, cluster-admin and the escalate, bind and impersonate verbs in Kubernetes |
+| Persistence | Creating users, service account keys, federated credentials, cluster role bindings, admission webhooks |
+| Lateral movement | A role anyone can assume, a role granted to everyone, one identity across several subscriptions, reading the secrets of the whole cluster |
+| Exfiltration | Reading every secret, object or key, listing storage keys, exporting a disk or a database |
+| Defense evasion | Stopping or deleting CloudTrail, diagnostic settings, log sinks or cluster events |
 
-| | AWS | Azure | GCP | Kubernetes |
-| --- | --- | --- | --- | --- |
-| model | IAM policies, inline, attached, and group, with permissions boundaries | RBAC role assignments joined to role definitions | IAM policy bindings, predefined and custom roles | Roles and ClusterRoles resolved through their bindings |
+`python3 raqib.py paths` prints the 21 AWS paths with the permissions each one needs. Every finding carries its MITRE ATT&CK technique. The tactics and the module names are the ones used by [S7aba](https://github.com/SiteQ8/S7aba), which runs them from the attacking side.
 
-Raqib detects the cloud on its own. Pass `--cloud` to name it. Azure, GCP, and Kubernetes reports read the same as the AWS one, in that cloud's language. See `docs/screenshots/report-azure.png`, `docs/screenshots/report-gcp.png`, and `docs/screenshots/report-k8s.png`.
+## A saved export
 
-## The six tactics, read for defense
-
-The checks are a cloud by tactic matrix under `src/modules`, named `{tactic}_{cloud}.sh`, the same six tactics the offensive framework runs, so the defense maps onto the offense one for one. Run `./raqib.sh defends` to see the whole map.
-
-- Reconnaissance: the mapping an attacker does first, the call that dumps the whole IAM configuration in AWS, Reader across a management group in Azure, project Viewer in GCP, cluster wide list in Kubernetes.
-- Privilege escalation: the known IAM escalation paths and administrator in AWS, Owner and writing role assignments in Azure, and in GCP Owner, setIamPolicy, service account impersonation and signing, acting as a service account to deploy and run as it on Cloud Functions, Compute, or Cloud Run, rewriting a custom role granted to the member, and running as the Cloud Build or Deployment Manager service account, cluster-admin and the escalate, bind, and impersonate verbs in Kubernetes.
-- Persistence: creating an identity and granting it access, creating service account keys, creating cluster role bindings and admission webhooks.
-- Lateral movement: trust that lets the wrong caller in, a role granted to everyone, a service principal with broad reach, reading secrets that hold service account tokens.
-- Exfiltration: the permission to read secrets, objects, parameters, and keys broadly, listing storage keys, reading config maps and secrets across a cluster.
-- Anti forensics: the ability to stop or delete the account's own record keeping, in each cloud's logging.
-
-Every finding carries the MITRE ATT&CK technique it defends against. All four clouds now cover the six tactics in depth, from privilege escalation through exfiltration; AWS keeps a little more, including permissions boundary awareness on the escalation paths. Exfiltration reads the permission to move data. A resource left open to the public through a resource policy is separate, and for AWS `--exposure` reads that across S3, SQS, SNS, Lambda, Secrets Manager, and KMS.
-
-## Reviewing a saved export
-
-Live is the point, but sometimes the operator who scans is not the operator who reads the result, and a captured export travels to an air gapped review. Raqib reads one the same way it reads a live cloud.
+The person who may read the cloud is not always the one who reviews it. Raqib reads a saved export the same way:
 
 ```
-./raqib.sh scan --offline export.json --cloud aws
+aws iam get-account-authorization-details > export.json
+./raqib.sh scan --offline export.json
 ```
 
-The export is whatever the read only gather command for that cloud returns, for example `aws iam get-account-authorization-details > export.json`. Raqib detects the cloud from the shape of the file if you leave off `--cloud`.
+`--credential-report FILE` and `--resource-policies FILE` do the same for the two AWS additions.
 
-## An offline engine, for a pipeline
+## The Python engine
 
-Alongside the scanner, the repository carries a zero dependency Python engine that reads the same exports and adds two things a pipeline wants: SARIF output, so findings appear in a repository's security tab, and, for AWS, credential report findings that the authorization details cannot show, such as a console user without multi factor authentication or an old and still active access key. It needs Python 3.8 or newer and nothing else.
+The repository also has an engine in Python 3.8 or later, with no packages, that reads the same exports and gives the same findings. It adds an HTML report and SARIF, which puts the findings in the security tab of a repository.
 
 ```
-aws iam get-account-authorization-details > aws.json
-python3 raqib.py audit aws.json --credential-report creds.csv --sarif -o raqib.sarif
-python3 raqib.py audit aws.json --strict
+python3 raqib.py audit export.json --html > report.html
+python3 raqib.py audit export.json --credential-report creds.csv --sarif -o raqib.sarif
 ```
 
-The engine and the scanner report the same finding taxonomy, so a finding reads the same whichever ran it.
+`docs/report.html` is [what the HTML report looks like](https://siteq8.github.io/Raqib/report.html).
 
-## What a finding means, and what it does not
+## Limits
 
-A finding says what a permission would allow, not that it was used. Raqib reads configuration, not activity. It tells you that a principal could rewrite an attached policy, not that anyone did.
+- A finding says what a permission would allow. It does not say that anybody used it, because Raqib reads the settings and not the logs.
+- A report without findings means that none of these checks matched. It is not proof that the account is safe.
+- Azure Policy, AWS service control policies and roles given at organisation or folder level are not read yet, and they can widen or narrow the real access.
+- Resource policies are read in AWS only, for the six services above.
 
-A clean report means the export named nothing these rules look for. It does not mean the account is secure. Raqib checks the paths it knows about; it does not prove their absence everywhere. It reads AWS resource policies for S3, SQS, SNS, Lambda, Secrets Manager, and KMS with `--exposure`, and does not yet read other resource policies, Azure policy, or organization and folder level bindings, which can widen or narrow real access.
+## Tests
 
-## How it works
+```
+python3 -m unittest discover -s tests
+```
 
-The scan runs entirely on what Raqib reads back from the cloud. `raqib.sh` detects the cloud, gathers its authorization configuration with read only calls into a temporary directory, and runs the tactic modules over it. The models live in `src/lib` as `model_{cloud}.jq`, one per cloud, and resolve the raw export into principals with their effective permissions: AWS IAM into inline, attached, and group policies with permissions boundaries read; Azure role assignments joined to role definitions across actions and dataActions; GCP bindings resolved to members with predefined and custom roles; Kubernetes roles resolved to subjects through their bindings, cluster wide or namespaced. The checks are the matrix under `src/modules`, `{tactic}_{cloud}.sh`, each testing the resolved permissions for the exposure that lets its tactic work, and separating an unconditional grant from one a scope already contains. Nothing here executes anything against the cloud beyond reading, and the temporary directory is removed when the scan ends.
+The tests run both engines over every sample and fail when they disagree. The clouds are stood in for by local scripts, so nothing leaves the machine. After a change to a check, `python3 docs/build_explorer.py` refreshes the sample on the project page.
 
-The Python engine under `raqib/` mirrors the same layout, `raqib/lib`, `raqib/models`, and `raqib/modules`, for the offline and SARIF path.
+## Sample data
 
-## The name
+The accounts in `samples/` are made up, and so is every name in them. They only show how the tool works.
 
-Raqib is راقب, Arabic for one who watches over, the observer who keeps watch. It comes from the root ر ق ب, which carries the sense of watching, observing, and keeping guard over something.
+<!-- about -->
+## The author and the book
 
-The name is the whole idea of the tool. A raqib watches and reports what it sees; it does not act. That is exactly what this is. Raqib observes your cloud's access with read only calls and reports what it finds, and it never touches the account. A watcher, not an actor. Where the offensive framework it mirrors acts on a cloud, Raqib keeps watch over one.
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-## Demo data
+Raqib is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Demo data: the findings on the project page and in the example report come from hardcoded sample accounts in `samples/` that only show how the tool works. Every account, principal and organisation in them is fictional. Point Raqib at your own cloud to see your own findings.
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a new way to gain access in one of the clouds becomes known, a check for it goes into Raqib first. The way and its fix then go into the chapters on identity and cloud. It adds:
+
+- 21 ways an ordinary AWS user can become an administrator, and how each is closed (chapter 6, Identity, Access and National Digital Identity)
+- What an attacker looks for in the permissions of each cloud, stage by stage (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+- The permissions that are enough to stop or delete the logs of a cloud (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+- An exercise: audit four sample accounts and decide what to fix first (chapter 20, Offensive Security and Assurance)
+
+The [About page](https://siteq8.github.io/Raqib/about/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+راقب أداة لمن يدير السحابة في مؤسسته، تقرأ الصلاحيات في AWS وAzure وGCP وKubernetes ولا تغير فيها شيئا، وتبين إلى أين يصل المهاجم لو سرق أحد الحسابات.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين يعرف طريق جديد لرفع الصلاحيات في إحدى السحب يكتب له فحص في راقب أولا، ثم يضاف الطريق وعلاجه إلى فصلي الهوية والسحابة.
+
+- 21 طريقا يصير بها مستخدم عادي في AWS مديرا للحساب، وكيف يغلق كل منها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
+- ما يبحث عنه المهاجم في صلاحيات كل سحابة بعد دخوله، مرتبا على مراحل الهجوم (الفصل 10، أمن الحوسبة السحابية)
+- تمرين يراجع فيه القارئ أربعة حسابات تجريبية ويرتب ما يصلحه أولا (الفصل 10، أمن الحوسبة السحابية)
+- الصلاحيات التي تكفي لإيقاف سجلات السحابة أو حذفها (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+
+في [صفحة عن الأداة](https://siteq8.github.io/Raqib/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 

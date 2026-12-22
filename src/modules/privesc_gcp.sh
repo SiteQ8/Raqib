@@ -1,7 +1,7 @@
 # privesc_gcp: the documented GCP escalation paths, read only.
 # Owner and setIamPolicy are direct control of the project. Impersonating or signing
 # as a service account, acting as one to deploy and run as it, rewriting a custom role
-# granted to the member, and running as a powerful default service account are the
+# granted to the member, and running as a highly privileged default service account are the
 # paths an intruder walks to turn access into more.
 
 analyze_privesc_gcp() {
@@ -32,7 +32,7 @@ analyze_privesc_gcp() {
             else empty end ),
           ( if any(imp[]; has_permission($p; .; $c)) then
               finding("kg-imp"; "high"; "Can impersonate service accounts"; $p;
-                ($p.name + " can mint tokens for or sign as a service account, borrowing the access of a more powerful one.");
+                ($p.name + " can mint tokens for or sign as a service account, borrowing the access of a more privileged one.");
                 "Remove roles/iam.serviceAccountTokenCreator unless this member must impersonate a specific service account."; "privilege escalation")
             else empty end ),
           ( if has_permission($p; "iam.serviceaccounts.actas"; $c) then
