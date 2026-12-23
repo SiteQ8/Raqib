@@ -70,8 +70,8 @@ def as_json(findings, summary, meta):
 
 # the page an export turns into: one file, no assets, and it prints as it looks
 _PAGE_STYLE = """
-:root { --ground: #f2f5f8; --panel: #ffffff; --deep: #1c3f60; --ink: #14263a; --soft: #4b5e71; --line: #d3dce5; --edge: #8197ab;
-  --critical: #a81e14; --high: #a34608; --medium: #735a00; --low: #3f6079; }
+:root { --ground: #ffffff; --panel: #ffffff; --deep: #13294b; --ink: #10203a; --soft: #4a5a70; --line: #d5dce6; --edge: #8694a8;
+  --critical: #a8241b; --high: #97480a; --medium: #6b5710; --low: #46617a; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
 h1, h2, p, dl, dd { margin: 0; }

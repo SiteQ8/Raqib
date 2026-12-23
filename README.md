@@ -1,19 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="Raqib">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> Raqib
 
-# Raqib
+<!-- film -->
+![Eleven seconds of Raqib: an invented account gets an F with five findings, and after five permissions are changed none is left](docs/about/flow.gif)
 
-Raqib (راقب in Arabic, the one who keeps watch) reads who can do what in AWS, Azure, GCP or Kubernetes, with read-only calls, and lists the access that would let a stolen account go further. Each finding names who holds the access, what it allows and the change that closes it.
+If one account in your cloud is stolen, how far does the thief get?
 
-**[Open the sample scan](https://siteq8.github.io/Raqib/)** to see the findings of four made-up accounts, by cloud and by tactic.
+**[Open it](https://siteq8.github.io/Raqib/)** | [How it works](https://siteq8.github.io/Raqib/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
-![The sample scan: findings in four clouds, counted by attack tactic](docs/screenshots/sample-scan.png)
+Raqib (راقب in Arabic, the one who keeps watch) is for the team that runs a company's cloud. It reads who may do what in AWS, Azure, GCP or Kubernetes, changes nothing, and lists the access that would take a stolen account further. Each finding names who holds the access, what it allows and the change that closes it. Testers who have written permission use [S7aba](https://github.com/SiteQ8/S7aba).
 
 ## Run it
 
@@ -61,7 +56,7 @@ These commands pass through a guard in `src/lib/utils.sh`, and it refuses any co
 | Exfiltration | Reading every secret, object or key, listing storage keys, exporting a disk or a database |
 | Defense evasion | Stopping or deleting CloudTrail, diagnostic settings, log sinks or cluster events |
 
-`python3 raqib.py paths` prints the 21 AWS paths with the permissions each one needs. Every finding carries its MITRE ATT&CK technique. The tactics and the module names are the ones used by [S7aba](https://github.com/SiteQ8/S7aba), which runs them from the attacking side.
+`python3 raqib.py paths` prints the 21 AWS paths with the permissions each one needs. Every finding carries its MITRE ATT&CK technique. The tactics and the module names are the same as in S7aba, which looks from the attacking side.
 
 ## A saved export
 
@@ -98,50 +93,38 @@ python3 raqib.py audit export.json --credential-report creds.csv --sarif -o raqi
 python3 -m unittest discover -s tests
 ```
 
-The tests run both engines over every sample and fail when they disagree. The clouds are stood in for by local scripts, so nothing leaves the machine. After a change to a check, `python3 docs/build_explorer.py` refreshes the sample on the project page.
+The tests run both engines over every sample and over each of the 21 AWS paths, and fail when they disagree. The clouds are stood in for by local scripts, so nothing leaves the machine. After a change to a check, `python3 docs/build_explorer.py` refreshes the sample on the project page.
 
 ## Sample data
 
 The accounts in `samples/` are made up, and so is every name in them. They only show how the tool works.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Raqib is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 8 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), says that a cloud is usually lost through an identity: a leaked key, a role with too much in it, or a sign-in without strong authentication. Raqib looks for the second.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). A new way to gain access in one of the clouds becomes a check in Raqib and goes, together with its fix, into the chapters on identity and cloud. It adds:
-
-- 21 ways an ordinary AWS user can become an administrator, and how each is closed (chapter 6, Identity, Access and National Digital Identity)
-- What an attacker looks for in the permissions of each cloud, stage by stage (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- The permissions that are enough to stop or delete the logs of a cloud (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-- An exercise: audit four sample accounts and decide what to fix first (chapter 20, Offensive Security and Assurance)
-
-The [About page](https://siteq8.github.io/Raqib/about/) shows where each of these lands in the book.
+Raqib is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+لو سرق حساب واحد في سحابتك، إلى أين يصل السارق؟
 
-راقب أداة لمن يدير السحابة في مؤسسته، تقرأ الصلاحيات في AWS وAzure وGCP وKubernetes ولا تغير فيها شيئا، وتبين إلى أين يصل المهاجم لو سرق أحد الحسابات.
+**[افتحها](https://siteq8.github.io/Raqib/)** | [شرحها](https://siteq8.github.io/Raqib/about/ar/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+يقول فصل الحوسبة السحابية في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) إن الهوية في السحابة هي جدار الحماية الجديد، ويحذر من صلاحيات واسعة تمنح لتسهيل العمل ثم تنسى، وهذه هي التي يبحث عنها راقب.
 
-كل طريق جديد لرفع الصلاحيات في إحدى السحب يصير فحصا في راقب، ويدخل مع علاجه في فصلي الهوية والسحابة.
-
-- 21 طريقا يصير بها مستخدم عادي في AWS مديرا للحساب، وكيف يغلق كل منها (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
-- ما يبحث عنه المهاجم في صلاحيات كل سحابة بعد دخوله، مرتبا على مراحل الهجوم (الفصل 10، أمن الحوسبة السحابية)
-- تمرين يراجع فيه القارئ أربعة حسابات تجريبية ويرتب ما يصلحه أولا (الفصل 10، أمن الحوسبة السحابية)
-- الصلاحيات التي تكفي لإيقاف سجلات السحابة أو حذفها (الفصل 14، مراقبة الأمن والعمليات الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/Raqib/about/ar/) موضع كل إضافة من فصول الكتاب.
+راقب من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
