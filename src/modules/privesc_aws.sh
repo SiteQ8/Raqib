@@ -3,27 +3,53 @@
 
 analyze_privesc_aws() {
   jq -L "$RAQIB_ROOT/src/lib" -c 'include "model_aws";
+    # the same list as PRIVESC_METHODS in raqib/modules/privesc_aws.py: a principal needs every
+    # action of a path. tests/test_paths.py runs each one through both engines.
     def paths: [
-      {t:"Can attach a policy to itself or another user", s:"high", a:["iam:attachuserpolicy"]},
-      {t:"Can put an inline policy on a user", s:"high", a:["iam:putuserpolicy"]},
-      {t:"Can attach a policy to a role", s:"high", a:["iam:attachrolepolicy"]},
-      {t:"Can put an inline policy on a role", s:"high", a:["iam:putrolepolicy"]},
-      {t:"Can rewrite an attached policy", s:"high", a:["iam:createpolicyversion"]},
-      {t:"Can roll a policy back to a more permissive version", s:"high", a:["iam:setdefaultpolicyversion"]},
-      {t:"Can add itself to a group", s:"high", a:["iam:addusertogroup"]},
-      {t:"Can rewrite a role trust policy and then assume it", s:"high", a:["iam:updateassumerolepolicy","sts:assumerole"]},
-      {t:"Can mint access keys for another user", s:"high", a:["iam:createaccesskey"]},
-      {t:"Can reset another user console password", s:"medium", a:["iam:updateloginprofile"]},
-      {t:"Can set a console password on a user", s:"medium", a:["iam:createloginprofile"]}
+      {t:"Can rewrite an attached policy", a:["iam:createpolicyversion"],
+       f:"Remove iam:CreatePolicyVersion, or scope it to policies that grant no access this principal lacks."},
+      {t:"Can roll a policy back to a more permissive version", a:["iam:setdefaultpolicyversion"],
+       f:"Remove iam:SetDefaultPolicyVersion unless it is scoped to policies that cannot raise this principal\u0027s access."},
+      {t:"Can attach any managed policy to a user", a:["iam:attachuserpolicy"],
+       f:"Remove iam:AttachUserPolicy, or add a permissions boundary and a condition that limits which policies may be attached."},
+      {t:"Can attach any managed policy to a group", a:["iam:attachgrouppolicy"],
+       f:"Remove iam:AttachGroupPolicy, or restrict which policies may be attached."},
+      {t:"Can attach any managed policy to a role", a:["iam:attachrolepolicy"],
+       f:"Remove iam:AttachRolePolicy, or restrict which policies may be attached."},
+      {t:"Can write an inline policy onto a user", a:["iam:putuserpolicy"],
+       f:"Remove iam:PutUserPolicy, or add a permissions boundary that caps the effective grant."},
+      {t:"Can write an inline policy onto a group", a:["iam:putgrouppolicy"],
+       f:"Remove iam:PutGroupPolicy, or restrict its use."},
+      {t:"Can write an inline policy onto a role", a:["iam:putrolepolicy"],
+       f:"Remove iam:PutRolePolicy, or add a permissions boundary on the target roles."},
+      {t:"Can mint access keys for another user", a:["iam:createaccesskey"],
+       f:"Scope iam:CreateAccessKey to the principal\u0027s own user with a condition on the resource."},
+      {t:"Can set a console password on a user with none", a:["iam:createloginprofile"],
+       f:"Scope iam:CreateLoginProfile to the principal\u0027s own user."},
+      {t:"Can reset another user\u0027s console password", a:["iam:updateloginprofile"],
+       f:"Scope iam:UpdateLoginProfile to the principal\u0027s own user."},
+      {t:"Can add itself to any group", a:["iam:addusertogroup"],
+       f:"Remove iam:AddUserToGroup, or restrict which groups may be joined."},
+      {t:"Can rewrite a role\u0027s trust policy and assume it", a:["iam:updateassumerolepolicy","sts:assumerole"],
+       f:"Remove iam:UpdateAssumeRolePolicy, or scope it away from roles more privileged than this principal."},
+      {t:"Can pass a role to a new EC2 instance", a:["iam:passrole","ec2:runinstances"],
+       f:"Scope iam:PassRole to specific low privilege roles, and restrict ec2:RunInstances."},
+      {t:"Can pass a role to a new Lambda function and run it", a:["iam:passrole","lambda:createfunction","lambda:invokefunction"],
+       f:"Scope iam:PassRole to specific execution roles, and separate function creation from function invocation."},
+      {t:"Can pass a role to a Lambda triggered by an event source", a:["iam:passrole","lambda:createfunction","lambda:createeventsourcemapping"],
+       f:"Scope iam:PassRole to specific execution roles."},
+      {t:"Can pass a role to a Glue development endpoint", a:["iam:passrole","glue:createdevendpoint"],
+       f:"Scope iam:PassRole to specific Glue roles."},
+      {t:"Can pass a role to a CloudFormation stack", a:["iam:passrole","cloudformation:createstack"],
+       f:"Scope iam:PassRole to specific deployment roles, and restrict who may create stacks."},
+      {t:"Can pass a role to a Data Pipeline", a:["iam:passrole","datapipeline:createpipeline","datapipeline:putpipelinedefinition"],
+       f:"Scope iam:PassRole to specific pipeline roles."},
+      {t:"Can pass a role to a SageMaker notebook", a:["iam:passrole","sagemaker:createnotebookinstance"],
+       f:"Scope iam:PassRole to specific SageMaker roles."},
+      {t:"Can pass a role to a CodeBuild project", a:["iam:passrole","codebuild:createproject","codebuild:startbuild"],
+       f:"Scope iam:PassRole to specific CodeBuild roles."}
     ];
-    def passrole_targets: [
-      {svc:"a new EC2 instance", a:"ec2:runinstances"},
-      {svc:"a new Lambda function", a:"lambda:createfunction"},
-      {svc:"a new Glue development endpoint", a:"glue:createdevendpoint"},
-      {svc:"a new CloudFormation stack", a:"cloudformation:createstack"},
-      {svc:"a new CodeBuild project", a:"codebuild:createproject"},
-      {svc:"a new SageMaker notebook", a:"sagemaker:createnotebookinstance"}
-    ];
+    def lower: {"high": "medium", "medium": "low"}[.] // .;
     # a path is subsumed when every action in it is already covered by a service
     # wildcard the principal holds, so it is reported once as the wildcard, not again.
     def subsumed($p; $actions):
@@ -54,19 +80,16 @@ analyze_privesc_aws() {
           ,
           ( paths[] as $m
             | if (has_all($p.stmts; $m.a) and (subsumed($p; $m.a) | not)) then
-                finding("k-path"; $m.s; $m.t; $p;
-                  ($p.name + " holds " + ($m.a|join(", ")) + ", an escalation path.");
-                  "Remove or scope these actions so the principal cannot grant itself more."; "privilege escalation")
+                (all($m.a[]; . as $a | allows($p.stmts; $a; true))) as $wide
+                | (all($m.a[]; . as $a | boundary_allows($p; $a)) | not) as $capped
+                | (if $wide then "high" else "medium" end) as $sev
+                | finding("k-path"; (if $capped then ($sev | lower) else $sev end);
+                    ($m.t + (if $wide then "" else ", possibly limited by a resource restriction" end)); $p;
+                    ($p.name + " holds " + ($m.a|join(", ")) + ", an escalation path."
+                      + (if $wide then "" else " The grant names its resources, so check that none of them has more access than this principal." end)
+                      + (if $capped then " A permissions boundary does not grant these actions, so it likely caps the path. Check the boundary before relying on it." else "" end));
+                    $m.f; "privilege escalation")
               else empty end )
-          ,
-          ( if allows($p.stmts; "iam:passrole") then
-              ( passrole_targets[] as $t
-                | if allows($p.stmts; $t.a) then
-                    finding("k-pass"; "high"; ("Can pass a role to " + $t.svc); $p;
-                      ($p.name + " can pass an IAM role and create " + $t.svc + ", running with that role permissions.");
-                      "Scope iam:PassRole to specific roles, and separate it from the create permission."; "privilege escalation")
-                  else empty end )
-            else empty end )
         end
     ]' "$1"
 }

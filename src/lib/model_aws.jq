@@ -76,7 +76,8 @@ def principals:
             + ( [ $u.AttachedManagedPolicies[]?.PolicyArn | statements_of($managed[.] // {Statement: []}) ] | add // [] )
             + ( [ $u.GroupList[]? as $gn | ($groups[$gn] // {}) | group_stmts(.; $managed) ] | add // [] ) ) as $stmts
         | ( ($u.PermissionsBoundary.PermissionsBoundaryArn // null) as $barn
-            | if $barn == null then null else statements_of($managed[$barn] // {Statement: []}) end ) as $bstmts
+            # a boundary whose document is not in the export tells nothing, so it caps nothing
+            | if $barn == null or $managed[$barn] == null then null else statements_of($managed[$barn]) end ) as $bstmts
         | {
             kind: "user",
             name: $u.UserName,
