@@ -46,15 +46,18 @@ usage() {
   printf '%s\n' \
 'Usage:' \
 '  ./raqib.sh [scan] [--cloud aws|azure|gcp|k8s] [--strict] [--json]' \
-'             scan the cloud you are signed in to, live, read-only. This is the default.' \
+'             scan the cloud you are signed in to, live and read-only.' \
+'             This is the default.' \
 '  ./raqib.sh scan --offline EXPORT.json [--cloud CLOUD] [--strict] [--json]' \
-'             read a saved export instead of calling a cloud, for air-gapped review.' \
+'             read a saved export instead of calling a cloud, for air-gapped' \
+'             review.' \
 '  ./raqib.sh scan --credentials' \
-'             also read the AWS credential report: root keys, console users without a' \
-'             second factor, and old keys. Needs generate-credential-report.' \
+'             also read the AWS credential report: root keys, console users' \
+'             without a second factor, and old keys.' \
+'             Needs generate-credential-report.' \
 '  ./raqib.sh scan --exposure' \
-'             also read S3, SQS, SNS, Lambda, Secrets Manager, and KMS resource policies for' \
-'             resources left open to the public or another account.' \
+'             also read S3, SQS, SNS, Lambda, Secrets Manager, and KMS resource' \
+'             policies for resources left open to the public or another account.' \
 '  ./raqib.sh defends' \
 '             print the whole cloud by tactic map of what Raqib checks.' \
 '  ./raqib.sh diff OLD.json NEW.json [--cloud CLOUD] [--strict]' \
@@ -65,12 +68,14 @@ usage() {
 '' \
 'Other options:' \
 '  --credential-report FILE   read a credential report CSV you already captured' \
-'  --resource-policies FILE   read captured S3, SQS, SNS, Lambda, Secrets, KMS policies' \
+'  --resource-policies FILE   read captured S3, SQS, SNS, Lambda, Secrets, and' \
+'                             KMS policies' \
 '  --max-key-age DAYS         what counts as an old AWS access key (default 90)' \
 '' \
 'Notes:' \
-'  Live scanning needs jq and the CLI for the cloud you scan (aws, az, gcloud, kubectl),' \
-'  already signed in. Raqib only ever runs read-only enumeration calls.'
+'  Live scanning needs jq and the CLI for the cloud you scan (aws, az, gcloud,' \
+'  kubectl), already signed in. Raqib only ever runs read-only enumeration' \
+'  calls.' | wrap
 }
 
 # run every tactic module for one cloud against a gathered or saved export
@@ -125,7 +130,7 @@ cmd_scan() {
     esac
   done
 
-  [ "$as_json" -eq 1 ] || banner
+  [ "$as_json" -eq 1 ] || banner | wrap
 
   local targets=()
   if [ -n "$offline" ]; then
@@ -182,7 +187,7 @@ cmd_scan() {
   if [ "$as_json" -eq 1 ]; then
     report_json
   else
-    for c in "${targets[@]}"; do report_terminal "$c"; done
+    for c in "${targets[@]}"; do report_terminal "$c"; done | wrap
   fi
 
   if [ "$strict" -eq 1 ]; then
@@ -265,7 +270,7 @@ cmd_diff() {
   if [ "$as_json" -eq 1 ]; then
     jq -n --argjson d "$dj" '$d'
   else
-    report_diff "$co" "$dj"
+    report_diff "$co" "$dj" | wrap
   fi
 
   if [ "$strict" -eq 1 ] && [ "$(jq '.added|length' <<<"$dj")" -gt 0 ]; then
@@ -357,18 +362,18 @@ cmd_score() {
   if [ "$as_json" -eq 1 ]; then
     jq -n --argjson s "$sj" '$s'
   else
-    report_score "$label" "$sj"
+    report_score "$label" "$sj" | wrap
   fi
 }
 
 main() {
   local sub="${1:-scan}"
   case "$sub" in
-    defends) cmd_defends ;;
+    defends) cmd_defends | wrap ;;
     diff) shift || true; cmd_diff "$@" ;;
     score) shift || true; cmd_score "$@" ;;
     scan) shift || true; cmd_scan "$@" ;;
-    -h|--help) banner; usage ;;
+    -h|--help) banner | wrap; usage ;;
     --*) cmd_scan "$@" ;;
     *) log_error "unknown command: $sub"; usage; exit 2 ;;
   esac

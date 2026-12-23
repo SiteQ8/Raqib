@@ -6,6 +6,7 @@
   and it graded a path the same whether the grant covered everything or one named resource. It now has the same list as the
   Python engine, with the same severities and the same fixes, and a test runs every path through both
 - Fix: a live scan was refused by Raqib's own guard, because it read the label in front of the command instead of the command. Live scans work again on the four clouds, writes are still refused, and two tests cover both
+- In a terminal, the lines of every report are broken between words where the screen ends. A file or a pipe still gets each in one line
 - The project page and the HTML report have a new design. The page now takes every number from the engine
 - An About page, a note on the first visit and a tour of the page
 - Findings on stopping or deleting cloud logs carry the present ATT&CK number, T1685.002. MITRE moved the technique there from T1562.008 in 2026
